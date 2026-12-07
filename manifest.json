@@ -1,12 +1,28 @@
 {
-  "background_color": "#ffffff",
-  "dir": "ltr",
+  "name": "SuperLingo — Néerlandais depuis le Français",
+  "short_name": "SuperLingo",
+  "description": "Application ludique pour apprendre le néerlandais sur smartphone Android.",
+  "start_url": "https://snyve.github.io/superlingo/",
   "display": "standalone",
-  "name": "SuperLingo",
-  "orientation": "any",
-  "scope": "/",
-  "short_name": "SLingo",
-  "start_url": "/",
-  "theme_color": "#ffffff",
-  "description": "Application pour apprendre le néerlandais"
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#58CC02",
+  "categories": [
+    "education",
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "data:[omitted-by-pwabuilder]",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:[omitted-by-pwabuilder]",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
