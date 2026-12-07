@@ -1,0 +1,3115 @@
+<!DOCTYPE html>
+<html lang="fr"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMjU1OTI2NTEwMTg2OTAyMzQzNSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzJlYTA3ZWZlMDFiN2JkZDRfaW5kZXguaHRtbC04NDIifSwiZXhwIjoxNzk2NjY4MDM1LCJpYXQiOjE3OTY2NjQ0MzUsImFsZyI6IlJTMjU2In0.jahR7cIGhg6c2GLOjXXmYNFd5chD3AP6dB9YKNDv7uHeHk_A-DZzDIJ2wZyB70wk0P8qdAumEf6tQrubU98WQwL1nT0x3Rc2DiVlaj-MSQDKu0QColV7PoNJeeTFTGmrMNAwBezZNpAZLoeJg8ukbdKhtoGosyjT_Nh_uc4hvU4fGdZI_O1XxzzcHlOst85annOK2wShRfJDVSex1zlVT7o1niT0aTcCjfK7FhCwI6WKsZQuGsQpANrf2u7LlzDIAmLj1E0Fbee5sbsoPwraVicjL8hvtz2hkSxoyOk882mAA3ujJ_JRcO1LxjdEjdZZOuQpJ2KJV7XA2CrNAmygTw","c_2ea07efe01b7bdd4_index.html-842")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#58CC02">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="application-name" content="SuperLingo">
+  <title>SuperLingo — Apprendre le Néerlandais sur Android</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            duo: {
+              green: '#58CC02',
+              greenDark: '#46A302',
+              greenLight: '#D7FFB8',
+              blue: '#1CB0F6',
+              blueDark: '#1899D6',
+              blueLight: '#DDF4FF',
+              orange: '#FF9600',
+              orangeDark: '#E58600',
+              orangeLight: '#FFF5E5',
+              red: '#FF4B4B',
+              redDark: '#EA2B2B',
+              redLight: '#FFDFE0',
+              purple: '#CE82FF',
+              purpleDark: '#A560E8',
+              purpleLight: '#F4E5FF',
+              yellow: '#FFC800',
+              yellowDark: '#E5B400',
+              yellowLight: '#FFF8D6',
+              grayBorder: '#E5E5E5',
+              grayText: '#777777',
+              darkText: '#3C3C3C',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Expérience Mobile Android Native & Tactile */
+    html, body {
+      font-family: 'Nunito', sans-serif;
+      color: #3C3C3C;
+      background-color: #F0F2F5;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      overscroll-behavior-y: contain;
+    }
+
+    /* Conteneur Mobile-First centré façon smartphone Android sur grand écran */
+    #android-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      background-color: #FFFFFF;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 520px) {
+      body {
+        padding: 12px 0;
+      }
+      #android-shell {
+        min-height: calc(100dvh - 24px);
+        border-radius: 32px;
+        border: 4px solid #222629;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+        overflow: hidden;
+      }
+    }
+
+    /* Boutons 3D tactiles style Duolingo */
+    .btn-3d {
+      transition: transform 0.08s ease, border-bottom-width 0.08s ease, background-color 0.15s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+      border-bottom-width: 0px !important;
+      margin-bottom: 4px;
+    }
+
+    .btn-green {
+      background-color: #58CC02;
+      border-bottom: 4px solid #46A302;
+      color: white;
+    }
+    .btn-blue {
+      background-color: #1CB0F6;
+      border-bottom: 4px solid #1899D6;
+      color: white;
+    }
+    .btn-orange {
+      background-color: #FF9600;
+      border-bottom: 4px solid #E58600;
+      color: white;
+    }
+    .btn-purple {
+      background-color: #CE82FF;
+      border-bottom: 4px solid #A560E8;
+      color: white;
+    }
+    .btn-gold {
+      background-color: #FFC800;
+      border-bottom: 4px solid #E5B400;
+      color: #5C4300;
+    }
+    .btn-red {
+      background-color: #FF4B4B;
+      border-bottom: 4px solid #EA2B2B;
+      color: white;
+    }
+    .btn-white {
+      background-color: #FFFFFF;
+      border: 2px solid #E5E5E5;
+      border-bottom: 4px solid #E5E5E5;
+      color: #3C3C3C;
+    }
+    .btn-selected {
+      background-color: #DDF4FF;
+      border: 2px solid #1CB0F6;
+      border-bottom: 4px solid #1899D6;
+      color: #1899D6;
+    }
+    .btn-disabled {
+      background-color: #E5E5E5;
+      border-bottom: 4px solid #CECECE;
+      color: #AFAFAF;
+      cursor: not-allowed;
+    }
+
+    /* Animations */
+    @keyframes popIn {
+      0% { transform: scale(0.86); opacity: 0; }
+      70% { transform: scale(1.03); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.38s ease-in-out;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-float {
+      animation: floatSlow 2.8s ease-in-out infinite;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      width: 9px;
+      height: 9px;
+      top: -15px;
+      z-index: 100;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Masquer les barres de défilement horizontales tout en gardant le swipe fluide */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Safe area Android */
+    .pb-safe {
+      padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Nunito, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-0{bottom:0px}.left-1\/2{left:50%}.right-4{right:1rem}.top-0{top:0px}.top-0\.5{top:0.125rem}.top-16{top:4rem}.-right-1{right:-0.25rem}.-top-1{top:-0.25rem}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-0\.5{margin-bottom:0.125rem}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mt-0\.5{margin-top:0.125rem}.mb-1\.5{margin-bottom:0.375rem}.mt-2{margin-top:0.5rem}.mt-1{margin-top:0.25rem}.line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-1\.5{height:0.375rem}.h-14{height:3.5rem}.h-2\.5{height:0.625rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-10{height:2.5rem}.h-20{height:5rem}.h-6{height:1.5rem}.h-11{height:2.75rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.w-10{width:2.5rem}.w-20{width:5rem}.w-32{width:8rem}.w-6{width:1.5rem}.w-11{width:2.75rem}.max-w-\[480px\]{max-width:480px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-x-7{--tw-translate-x:-1.75rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-x-7{--tw-translate-x:1.75rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.list-inside{list-style-position:inside}.list-decimal{list-style-type:decimal}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:0.125rem}.gap-1{gap:0.25rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-1\.5{gap:0.375rem}.gap-3\.5{gap:0.875rem}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.whitespace-nowrap{white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-\[2px\]{border-radius:2px}.rounded-full{border-radius:9999px}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded-3xl{border-radius:1.5rem}.rounded-lg{border-radius:0.5rem}.rounded-t-3xl{border-top-left-radius:1.5rem;border-top-right-radius:1.5rem}.border{border-width:1px}.border-2{border-width:2px}.border-b-2{border-bottom-width:2px}.border-b-4{border-bottom-width:4px}.border-t-2{border-top-width:2px}.border-duo-grayBorder{--tw-border-opacity:1;border-color:rgb(229 229 229 / var(--tw-border-opacity, 1))}.border-duo-green\/30{border-color:rgb(88 204 2 / 0.3)}.border-duo-greenDark{--tw-border-opacity:1;border-color:rgb(70 163 2 / var(--tw-border-opacity, 1))}.border-gray-200{--tw-border-opacity:1;border-color:rgb(229 231 235 / var(--tw-border-opacity, 1))}.border-duo-blue{--tw-border-opacity:1;border-color:rgb(28 176 246 / var(--tw-border-opacity, 1))}.border-gray-200\/70{border-color:rgb(229 231 235 / 0.7)}.border-duo-blue\/30{border-color:rgb(28 176 246 / 0.3)}.border-duo-blueDark{--tw-border-opacity:1;border-color:rgb(24 153 214 / var(--tw-border-opacity, 1))}.border-duo-orangeDark{--tw-border-opacity:1;border-color:rgb(229 134 0 / var(--tw-border-opacity, 1))}.border-white\/50{border-color:rgb(255 255 255 / 0.5)}.bg-black\/60{background-color:rgb(0 0 0 / 0.6)}.bg-duo-blue{--tw-bg-opacity:1;background-color:rgb(28 176 246 / var(--tw-bg-opacity, 1))}.bg-duo-darkText{--tw-bg-opacity:1;background-color:rgb(60 60 60 / var(--tw-bg-opacity, 1))}.bg-duo-green{--tw-bg-opacity:1;background-color:rgb(88 204 2 / var(--tw-bg-opacity, 1))}.bg-duo-greenLight{--tw-bg-opacity:1;background-color:rgb(215 255 184 / var(--tw-bg-opacity, 1))}.bg-duo-red{--tw-bg-opacity:1;background-color:rgb(255 75 75 / var(--tw-bg-opacity, 1))}.bg-duo-redLight\/70{background-color:rgb(255 223 224 / 0.7)}.bg-gray-300{--tw-bg-opacity:1;background-color:rgb(209 213 219 / var(--tw-bg-opacity, 1))}.bg-gray-50{--tw-bg-opacity:1;background-color:rgb(249 250 251 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-duo-blueLight{--tw-bg-opacity:1;background-color:rgb(221 244 255 / var(--tw-bg-opacity, 1))}.bg-gray-100{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.bg-white\/20{background-color:rgb(255 255 255 / 0.2)}.bg-black\/15{background-color:rgb(0 0 0 / 0.15)}.bg-duo-blueLight\/60{background-color:rgb(221 244 255 / 0.6)}.bg-duo-orange{--tw-bg-opacity:1;background-color:rgb(255 150 0 / var(--tw-bg-opacity, 1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.from-duo-green{--tw-gradient-from:#58CC02 var(--tw-gradient-from-position);--tw-gradient-to:rgb(88 204 2 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-duo-greenDark{--tw-gradient-to:#46A302 var(--tw-gradient-to-position)}.p-0{padding:0px}.p-4{padding:1rem}.p-6{padding:1.5rem}.p-1\.5{padding:0.375rem}.p-3{padding:0.75rem}.p-5{padding:1.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.pb-24{padding-bottom:6rem}.pt-1\.5{padding-top:0.375rem}.pb-1{padding-bottom:0.25rem}.pb-3{padding-bottom:0.75rem}.pt-1{padding-top:0.25rem}.text-left{text-align:left}.text-center{text-align:center}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-5xl{font-size:3rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-2xl{font-size:1.5rem;line-height:2rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-duo-blue{--tw-text-opacity:1;color:rgb(28 176 246 / var(--tw-text-opacity, 1))}.text-duo-darkText{--tw-text-opacity:1;color:rgb(60 60 60 / var(--tw-text-opacity, 1))}.text-duo-grayText{--tw-text-opacity:1;color:rgb(119 119 119 / var(--tw-text-opacity, 1))}.text-duo-green{--tw-text-opacity:1;color:rgb(88 204 2 / var(--tw-text-opacity, 1))}.text-duo-greenDark{--tw-text-opacity:1;color:rgb(70 163 2 / var(--tw-text-opacity, 1))}.text-duo-orange{--tw-text-opacity:1;color:rgb(255 150 0 / var(--tw-text-opacity, 1))}.text-duo-red{--tw-text-opacity:1;color:rgb(255 75 75 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-duo-blueDark{--tw-text-opacity:1;color:rgb(24 153 214 / var(--tw-text-opacity, 1))}.text-duo-yellowLight{--tw-text-opacity:1;color:rgb(255 248 214 / var(--tw-text-opacity, 1))}.text-white\/90{color:rgb(255 255 255 / 0.9)}.opacity-90{opacity:0.9}.opacity-95{opacity:0.95}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:border-duo-blue:hover{--tw-border-opacity:1;border-color:rgb(28 176 246 / var(--tw-border-opacity, 1))}.hover\:bg-duo-greenLight\/40:hover{background-color:rgb(215 255 184 / 0.4)}.hover\:bg-gray-100:hover{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.hover\:bg-duo-redLight\/40:hover{background-color:rgb(255 223 224 / 0.4)}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:hidden{display:none}.sm\:items-center{align-items:center}.sm\:rounded-3xl{border-radius:1.5rem}.sm\:border-2{border-width:2px}.sm\:p-4{padding:1rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}</style><link rel="apple-touch-icon" href="data:image/png;base64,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"><link rel="manifest" href="blob:https://4lha3c2p1qkd7kgowhi4dn2zmia5zrngt06t9x6t1za27r8ymv-h1033611866.scf.usercontent.goog/4ecee3dd-450e-4ba9-8c92-b8d2760a4fae"></head>
+<body>
+
+  <!-- ==================== SHELL SMARTPHONE ANDROID ==================== -->
+  <div id="android-shell">
+
+    <!-- BARRE SUPÉRIEURE ANDROID COMPACTE -->
+    <header id="top-bar" class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b-2 border-duo-grayBorder px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <!-- Mascotte SuperLingo + Drapeau NL -->
+      <div class="flex items-center gap-2 cursor-pointer" onclick="app.navigate('learn')">
+        <div class="w-9 h-9 rounded-xl bg-duo-green border-b-4 border-duo-greenDark flex items-center justify-center text-white text-xl shadow-2xs">
+          🦉
+        </div>
+        <div class="leading-none">
+          <div class="font-black text-base tracking-tight">
+            <span class="text-duo-green">Super</span><span class="text-duo-orange">Lingo</span>
+          </div>
+          <div class="flex items-center gap-1 mt-0.5">
+            <svg class="w-3.5 h-2.5 rounded-[2px]" viewBox="0 0 9 6">
+              <rect width="9" height="2" y="0" fill="#AE1C28"></rect>
+              <rect width="9" height="2" y="2" fill="#FFFFFF"></rect>
+              <rect width="9" height="2" y="4" fill="#21468B"></rect>
+            </svg>
+            <span class="text-[10px] font-extrabold text-duo-grayText uppercase">NL • FR</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compteurs Gamification (Flamme, Gemmes, Vies, Install Android) -->
+      <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-0.5 font-black text-duo-orange text-sm" title="Série quotidienne">
+          <span>🔥</span>
+          <span id="stat-streak">1</span>
+        </div>
+
+        <div class="flex items-center gap-0.5 font-black text-duo-blue text-sm" title="Gemmes">
+          <span>💎</span>
+          <span id="stat-gems">50</span>
+        </div>
+
+        <button onclick="app.openHeartsModal()" class="flex items-center gap-0.5 font-black text-duo-red text-sm bg-duo-redLight/70 px-2 py-1 rounded-xl active:scale-95 transition" title="Vos vies">
+          <span>❤️</span>
+          <span id="stat-hearts">5</span>
+        </button>
+
+        <button onclick="app.openInstallModal()" class="w-8 h-8 rounded-xl bg-duo-greenLight text-duo-greenDark flex items-center justify-center text-sm font-black border border-duo-green/30 active:scale-95 transition" title="Installer l'application sur Android">
+          📲
+        </button>
+      </div>
+    </header>
+
+    <!-- ZONE DE CONTENU DYNAMIQUE -->
+    <main id="app-content" class="flex-1 flex flex-col overflow-y-auto pb-24">
+          <div class="p-4 space-y-4">
+            <!-- CENTRE D'INSTALLATION ANDROID DÉDIÉ -->
+            <div class="bg-gradient-to-br from-duo-green to-duo-greenDark rounded-3xl p-5 text-white shadow-md space-y-3.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-black uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-lg">
+                  📲 Android PWA &amp; APK
+                </span>
+                <img src="data:image/png;base64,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" alt="Icône SuperLingo" class="w-11 h-11 rounded-2xl border-2 border-white/50 shadow-xs">
+              </div>
+
+              <div>
+                <h1 class="text-xl font-black leading-tight">Installer SuperLingo sur Android</h1>
+                <p class="text-xs font-bold text-white/90 mt-1">
+                  Utilisez SuperLingo comme une vraie application mobile plein écran avec icône sur l'écran d'accueil et mode hors-ligne.
+                </p>
+              </div>
+
+              <!-- 1. Installation directe PWA (beforeinstallprompt) -->
+              
+                <div class="bg-black/15 rounded-2xl p-3 text-xs font-bold space-y-1.5">
+                  <div class="font-black text-duo-yellowLight uppercase text-[11px]">Option 1 • Installation directe Chrome Android :</div>
+                  <div>1. Ouvrez le menu <strong>⋮</strong> en haut à droite de Chrome.</div>
+                  <div>2. Appuyez sur <strong>« Installer l'application »</strong> ou <strong>« Ajouter à l'écran d'accueil »</strong>.</div>
+                </div>
+              
+
+              <!-- 2. Téléchargements autonomes & Kit APK -->
+              <div class="pt-1 space-y-2">
+                <div class="font-black text-duo-yellowLight uppercase text-[11px]">Option 2 • Télécharger sur téléphone ou PC :</div>
+                <button onclick="AndroidInstaller.downloadStandaloneHTML()" class="w-full py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-duo-blue text-white border-b-4 border-duo-blueDark btn-3d flex items-center justify-center gap-2">
+                  <span>⬇️</span>
+                  <span>Télécharger le fichier Android autonome (SuperLingo.html)</span>
+                </button>
+
+                <button onclick="AndroidInstaller.downloadAPKKit()" class="w-full py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-duo-orange text-white border-b-4 border-duo-orangeDark btn-3d flex items-center justify-center gap-2">
+                  <span>📦</span>
+                  <span>Télécharger le kit APK / TWA (manifest + sw + html + icône)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Guide Express pour générer un fichier .APK sans coder -->
+            <div class="bg-duo-blueLight/60 border-2 border-duo-blue/30 rounded-3xl p-4 space-y-2">
+              <h2 class="font-black text-sm text-duo-blueDark flex items-center gap-1.5">
+                <span>🤖</span>
+                <span>Comment obtenir un fichier .APK installable ?</span>
+              </h2>
+              <ol class="text-xs font-bold text-duo-darkText space-y-1.5 list-decimal list-inside">
+                <li>Cliquez sur <strong>« Télécharger le kit APK / TWA »</strong> ci-dessus.</li>
+                <li>Hébergez gratuitement les 4 fichiers (sur GitHub Pages, Netlify ou Vercel).</li>
+                <li>Collez l'URL sur <strong>pwabuilder.com</strong> et cliquez sur <em>Package for Stores → Android</em> pour télécharger votre fichier <strong>SuperLingo.apk</strong> signé !</li>
+              </ol>
+            </div>
+
+            <!-- Carte Profil & Ligue -->
+            <div class="bg-white border-2 border-duo-grayBorder rounded-3xl p-4 flex items-center gap-3.5">
+              <div class="w-14 h-14 rounded-2xl bg-duo-green border-b-4 border-duo-greenDark flex items-center justify-center text-3xl text-white shrink-0">
+                🦉
+              </div>
+              <div>
+                <h2 class="text-base font-black text-duo-darkText">Votre Progression SuperLingo</h2>
+                <p class="text-xs font-bold text-duo-grayText">Français 🇫🇷 → Néerlandais 🇳🇱</p>
+                <div class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-black text-white" style="background-color: #CD7F32;">
+                  <span>🥉</span>
+                  <span>Ligue Bronze</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Statistiques en grille 2x2 -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="bg-white border-2 border-duo-grayBorder rounded-2xl p-3">
+                <div class="text-xl mb-0.5">🔥</div>
+                <div class="text-base font-black text-duo-darkText">1 jour(s)</div>
+                <div class="text-[11px] font-bold text-duo-grayText">Série actuelle</div>
+              </div>
+              <div class="bg-white border-2 border-duo-grayBorder rounded-2xl p-3">
+                <div class="text-xl mb-0.5">⚡</div>
+                <div class="text-base font-black text-duo-darkText">0 XP</div>
+                <div class="text-[11px] font-bold text-duo-grayText">Expérience totale</div>
+              </div>
+              <div class="bg-white border-2 border-duo-grayBorder rounded-2xl p-3">
+                <div class="text-xl mb-0.5">👑</div>
+                <div class="text-base font-black text-duo-darkText">0 / 19</div>
+                <div class="text-[11px] font-bold text-duo-grayText">Leçons réussies</div>
+              </div>
+              <div class="bg-white border-2 border-duo-grayBorder rounded-2xl p-3">
+                <div class="text-xl mb-0.5">💎</div>
+                <div class="text-base font-black text-duo-darkText">50</div>
+                <div class="text-[11px] font-bold text-duo-grayText">Gemmes disponibles</div>
+              </div>
+            </div>
+
+            <!-- Paramètres Audio & Réinitialisation -->
+            <div class="bg-white border-2 border-duo-grayBorder rounded-3xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-sm text-duo-darkText">🔊 Effets sonores &amp; vibrations</span>
+                <button onclick="app.state.muted = !app.state.muted; AudioEngine.muted = app.state.muted; app.save(); app.render();" class="px-3.5 py-1.5 rounded-xl font-black text-xs bg-duo-green text-white">
+                  ACTIVÉ
+                </button>
+              </div>
+
+              <button onclick="if(confirm('Réinitialiser toute votre progression ?')){ localStorage.removeItem('superlingo_android_v1'); location.reload(); }" class="w-full py-2 rounded-xl font-extrabold text-xs text-duo-red hover:bg-duo-redLight/40">
+                Réinitialiser la progression
+              </button>
+            </div>
+          </div>
+        </main>
+
+    <!-- BARRE DE NAVIGATION INFÉRIEURE NATIVE ANDROID (4 ONGLETS) -->
+    <nav id="android-bottom-nav" class="sticky bottom-0 z-30 bg-white border-t-2 border-duo-grayBorder px-2 pt-1.5 pb-safe grid grid-cols-4 gap-1">
+      <button id="tab-learn" onclick="app.navigate('learn')" class="flex flex-col items-center justify-center py-1 rounded-2xl transition text-duo-grayText hover:bg-gray-100">
+        <span class="text-xl leading-none mb-0.5">🏠</span>
+        <span class="text-[11px] font-black">Apprendre</span>
+      </button>
+
+      <button id="tab-lexicon" onclick="app.navigate('lexicon')" class="flex flex-col items-center justify-center py-1 rounded-2xl transition text-duo-grayText hover:bg-gray-100">
+        <span class="text-xl leading-none mb-0.5">📖</span>
+        <span class="text-[11px] font-black">Lexique</span>
+      </button>
+
+      <button id="tab-practice" onclick="app.navigate('practice')" class="flex flex-col items-center justify-center py-1 rounded-2xl transition text-duo-grayText hover:bg-gray-100">
+        <span class="text-xl leading-none mb-0.5">🏋️</span>
+        <span class="text-[11px] font-black">Révision</span>
+        <span id="mistakes-badge" class="hidden absolute top-0.5 right-4 w-4 h-4 rounded-full bg-duo-red text-white text-[10px] font-black flex items-center justify-center">0</span>
+      </button>
+
+      <button id="tab-profile" onclick="app.navigate('profile')" class="flex flex-col items-center justify-center py-1 rounded-2xl transition bg-duo-blueLight text-duo-blue">
+        <span class="text-xl leading-none mb-0.5">📲</span>
+        <span class="text-[11px] font-black">Installer</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- ==================== MODALE VIES (CŒURS) ==================== -->
+  <div id="hearts-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-[480px] w-full p-6 border-t-2 sm:border-2 border-gray-200 shadow-2xl animate-pop text-center">
+      <div class="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-4 sm:hidden"></div>
+      <div class="text-5xl mb-2">❤️</div>
+      <h2 class="text-xl font-black text-duo-darkText mb-1">Vos vies SuperLingo</h2>
+      <p class="text-sm text-duo-grayText font-bold mb-5">
+        Vous avez <span id="modal-hearts-val" class="text-duo-red font-black">5</span> / 5 cœurs. Chaque erreur coûte 1 cœur.
+      </p>
+      <div class="space-y-2.5">
+        <button onclick="app.startHeartRecovery()" class="w-full py-3.5 px-4 rounded-2xl font-black text-sm btn-3d btn-blue flex items-center justify-center gap-2">
+          <span>🎯</span>
+          <span>Mini-défi de récupération (+2 ❤️)</span>
+        </button>
+        <button onclick="app.buyHeartsWithGems()" class="w-full py-3.5 px-4 rounded-2xl font-black text-sm btn-3d btn-white flex items-center justify-center gap-2">
+          <span>💎</span>
+          <span>Recharger tout avec 20 gemmes</span>
+        </button>
+        <button onclick="app.refillHeartsFree()" class="w-full py-2.5 px-4 rounded-2xl font-extrabold text-xs text-duo-green hover:bg-duo-greenLight/40">
+          ⚡ Recharge gratuite illimitée (Mode découverte)
+        </button>
+        <button onclick="app.closeHeartsModal()" class="w-full py-2 text-sm font-extrabold text-duo-grayText">
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE INSTALLATION ANDROID (PWA) ==================== -->
+  <div id="install-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-[480px] w-full p-6 border-t-2 sm:border-2 border-gray-200 shadow-2xl animate-pop">
+      <div class="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-4 sm:hidden"></div>
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-14 h-14 rounded-2xl bg-duo-green border-b-4 border-duo-greenDark flex items-center justify-center text-3xl text-white shrink-0">
+          🦉
+        </div>
+        <div>
+          <span class="text-[11px] font-black uppercase tracking-wider bg-duo-greenLight text-duo-greenDark px-2 py-0.5 rounded-md">Application Android (PWA)</span>
+          <h2 class="text-xl font-black text-duo-darkText">Installer SuperLingo</h2>
+        </div>
+      </div>
+
+      <p class="text-sm font-bold text-duo-grayText mb-4 leading-relaxed">
+        Installez <strong>SuperLingo</strong> directement sur votre smartphone Android comme une vraie application native (plein écran, icône sur l'écran d'accueil, vibrations tactiles et mode hors-ligne).
+      </p>
+
+      <div id="native-install-zone" class="hidden mb-4">
+        <button onclick="app.triggerNativeInstall()" class="w-full py-3.5 px-5 rounded-2xl font-black text-base btn-3d btn-green flex items-center justify-center gap-2">
+          <span>📲</span>
+          <span>Installer maintenant sur Android</span>
+        </button>
+      </div>
+
+      <div class="bg-gray-50 border-2 border-gray-200 rounded-2xl p-4 space-y-2.5 text-xs sm:text-sm font-bold text-duo-darkText mb-5">
+        <div class="font-black text-duo-blue uppercase text-xs">Comment installer sur Chrome Android :</div>
+        <div class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-duo-blue text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <span>Appuyez sur le menu <strong>⋮</strong> (trois points) en haut à droite de Chrome.</span>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-duo-blue text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">2</span>
+          <span>Sélectionnez <strong>« Ajouter à l'écran d'accueil »</strong> ou <strong>« Installer l'application »</strong>.</span>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-duo-blue text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">3</span>
+          <span>Validez : l'icône <strong>SuperLingo 🦉</strong> apparaît sur votre téléphone !</span>
+        </div>
+      </div>
+
+      <button onclick="app.closeInstallModal()" class="w-full py-3 rounded-2xl font-black text-sm btn-3d btn-white">
+        Compris, merci !
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-duo-darkText text-white px-4 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm shadow-xl items-center gap-2 whitespace-nowrap hidden">
+    <span id="toast-icon">📦</span>
+    <span id="toast-msg">Kit APK (4 fichiers) téléchargé !</span>
+  </div>
+
+  <!-- ==================== SCRIPT COMPLET : PWA + 15 THÈMES + MOTEUR DUOLINGO ==================== -->
+  <script>
+    /**
+     * 1. INITIALISATION PWA ANDROID (Icônes PNG réelles via Canvas + Manifeste + Service Worker)
+     */
+    const AndroidInstaller = {
+      icon192DataUrl: '',
+      icon512DataUrl: '',
+      manifestObject: null,
+      swSourceCode: '',
+
+      generateIconPNG(size) {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Fond vert SuperLingo avec coins arrondis
+        const r = size * 0.22;
+        ctx.fillStyle = '#58CC02';
+        ctx.beginPath();
+        ctx.moveTo(r, 0);
+        ctx.lineTo(size - r, 0);
+        ctx.quadraticCurveTo(size, 0, size, r);
+        ctx.lineTo(size, size - r);
+        ctx.quadraticCurveTo(size, size, size - r, size);
+        ctx.lineTo(r, size);
+        ctx.quadraticCurveTo(0, size, 0, size - r);
+        ctx.lineTo(0, r);
+        ctx.quadraticCurveTo(0, 0, r, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Visage chouette blanc
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(size * 0.5, size * 0.52, size * 0.33, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Yeux
+        ctx.fillStyle = '#3C3C3C';
+        ctx.beginPath();
+        ctx.arc(size * 0.39, size * 0.47, size * 0.085, 0, Math.PI * 2);
+        ctx.arc(size * 0.61, size * 0.47, size * 0.085, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Reflets des yeux
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(size * 0.41, size * 0.45, size * 0.028, 0, Math.PI * 2);
+        ctx.arc(size * 0.63, size * 0.45, size * 0.028, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bec orange néerlandais
+        ctx.fillStyle = '#FF9600';
+        ctx.beginPath();
+        ctx.moveTo(size * 0.5, size * 0.53);
+        ctx.lineTo(size * 0.44, size * 0.62);
+        ctx.lineTo(size * 0.56, size * 0.62);
+        ctx.closePath();
+        ctx.fill();
+
+        // Petit drapeau néerlandais en bas
+        const fw = size * 0.24;
+        const fh = size * 0.05;
+        const fx = (size - fw) / 2;
+        const fy = size * 0.72;
+        ctx.fillStyle = '#AE1C28'; ctx.fillRect(fx, fy, fw, fh);
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(fx, fy + fh, fw, fh);
+        ctx.fillStyle = '#21468B'; ctx.fillRect(fx, fy + fh * 2, fw, fh);
+
+        return canvas.toDataURL('image/png');
+      },
+
+      init() {
+        try {
+          this.icon192DataUrl = this.generateIconPNG(192);
+          this.icon512DataUrl = this.generateIconPNG(512);
+
+          // Icône Apple / Android shortcut
+          const appleIcon = document.createElement('link');
+          appleIcon.rel = 'apple-touch-icon';
+          appleIcon.href = this.icon192DataUrl;
+          document.head.appendChild(appleIcon);
+
+          this.manifestObject = {
+            name: 'SuperLingo — Néerlandais depuis le Français',
+            short_name: 'SuperLingo',
+            description: 'Application ludique pour apprendre le néerlandais sur smartphone Android.',
+            start_url: location.href,
+            display: 'standalone',
+            orientation: 'portrait',
+            background_color: '#FFFFFF',
+            theme_color: '#58CC02',
+            categories: ['education', 'games'],
+            icons: [
+              { src: this.icon192DataUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+              { src: this.icon512DataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+
+          const manifestBlob = new Blob([JSON.stringify(this.manifestObject, null, 2)], { type: 'application/manifest+json' });
+          const manifestLink = document.createElement('link');
+          manifestLink.rel = 'manifest';
+          manifestLink.href = URL.createObjectURL(manifestBlob);
+          document.head.appendChild(manifestLink);
+
+          this.swSourceCode = `const CACHE_NAME = 'superlingo-v1';
+self.addEventListener('install', (event) => {
+  self.skipWaiting();
+});
+self.addEventListener('activate', (event) => {
+  event.waitUntil(clients.claim());
+});
+self.addEventListener('fetch', (event) => {
+  event.respondWith(
+    fetch(event.request)
+      .then((res) => {
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        return res;
+      })
+      .catch(() => caches.match(event.request))
+  );
+});`;
+
+          if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+            const swBlob = new Blob([this.swSourceCode], { type: 'application/javascript' });
+            navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+          }
+        } catch (err) {}
+      },
+
+      downloadStandaloneHTML() {
+        const docClone = document.documentElement.cloneNode(true);
+        const htmlContent = '<!DOCTYPE html>\n' + docClone.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        this.triggerDownload(blob, 'SuperLingo-Android.html');
+        app.showToast('SuperLingo-Android.html téléchargé !', '⬇️');
+      },
+
+      downloadAPKKit() {
+        // 1. manifest.json prêt pour PWABuilder / Android Studio TWA
+        const cleanManifest = {
+          name: 'SuperLingo — Apprendre le Néerlandais',
+          short_name: 'SuperLingo',
+          description: 'Application ludique pour apprendre le néerlandais depuis le français sur Android.',
+          start_url: './index.html',
+          scope: './',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#FFFFFF',
+          theme_color: '#58CC02',
+          icons: [
+            { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        this.triggerDownload(new Blob([JSON.stringify(cleanManifest, null, 2)], { type: 'application/json' }), 'manifest.json');
+
+        // 2. Service Worker sw.js
+        setTimeout(() => {
+          this.triggerDownload(new Blob([this.swSourceCode], { type: 'application/javascript' }), 'sw.js');
+        }, 250);
+
+        // 3. Icône PNG 512x512 haute résolution
+        setTimeout(() => {
+          fetch(this.icon512DataUrl)
+            .then(r => r.blob())
+            .then(b => this.triggerDownload(b, 'icon-512.png'));
+        }, 500);
+
+        // 4. Fichier index.html complet
+        setTimeout(() => {
+          const docClone = document.documentElement.cloneNode(true);
+          this.triggerDownload(new Blob(['<!DOCTYPE html>\n' + docClone.outerHTML], { type: 'text/html;charset=utf-8' }), 'index.html');
+          app.showToast('Kit APK (4 fichiers) téléchargé !', '📦');
+        }, 750);
+      },
+
+      triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }
+    };
+
+    AndroidInstaller.init();
+
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const zone = document.getElementById('native-install-zone');
+      if (zone) zone.classList.remove('hidden');
+      if (app && app.tab === 'profile') app.render();
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      if (app) {
+        app.showToast('SuperLingo est installé sur votre écran d’accueil !', '🎉');
+        app.render();
+      }
+    });
+
+    /**
+     * 2. MOTEUR AUDIO & RETOUR HAPTIQUE ANDROID
+     */
+    const AudioEngine = {
+      ctx: null,
+      muted: false,
+
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+      },
+
+      vibrate(pattern) {
+        if ('vibrate' in navigator) {
+          try { navigator.vibrate(pattern); } catch (e) {}
+        }
+      },
+
+      playTone(freq, type, duration, delay = 0, gainVal = 0.14) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+        gain.gain.setValueAtTime(gainVal, this.ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(this.ctx.currentTime + delay);
+        osc.stop(this.ctx.currentTime + delay + duration);
+      },
+
+      playClick() {
+        this.vibrate(12);
+        this.playTone(540, 'sine', 0.05, 0, 0.07);
+      },
+
+      playSuccess() {
+        this.vibrate([25, 40, 35]);
+        this.playTone(523.25, 'triangle', 0.13, 0, 0.18);
+        this.playTone(659.25, 'triangle', 0.13, 0.08, 0.18);
+        this.playTone(783.99, 'triangle', 0.24, 0.16, 0.22);
+      },
+
+      playError() {
+        this.vibrate([70, 50, 90]);
+        this.playTone(210, 'sawtooth', 0.15, 0, 0.12);
+        this.playTone(165, 'sawtooth', 0.25, 0.13, 0.14);
+      },
+
+      playFanfare() {
+        this.vibrate([40, 50, 40, 50, 90]);
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.11, 0.22, 0.34, 0.5, 0.64];
+        const durs  = [0.11, 0.11, 0.11, 0.15, 0.11, 0.38];
+        notes.forEach((n, i) => this.playTone(n, 'triangle', durs[i], times[i], 0.2));
+      },
+
+      speakDutch(text, slow = false) {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.lang = 'nl-NL';
+        utt.rate = slow ? 0.56 : 0.95;
+        const voices = window.speechSynthesis.getVoices();
+        const nlVoice = voices.find(v => v.lang.toLowerCase().includes('nl-nl')) ||
+                        voices.find(v => v.lang.toLowerCase().startsWith('nl'));
+        if (nlVoice) utt.voice = nlVoice;
+        window.speechSynthesis.speak(utt);
+      }
+    };
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    /**
+     * 3. CURRICULUM COMPLET : 3 UNITÉS & 15 THÈMES (STYLE DUOLINGO)
+     */
+    const UNITS = [
+      { id: 1, title: 'Unité 1 • Fondations (A1)', color: '#58CC02', desc: 'Les bases indispensables pour communiquer dès le premier jour.' },
+      { id: 2, title: 'Unité 2 • Vie Quotidienne (A1+)', color: '#1CB0F6', desc: 'Décrire son environnement, le temps, la maison et ses actions.' },
+      { id: 3, title: 'Unité 3 • Exploration & Société (A2)', color: '#CE82FF', desc: 'Voyager, faire des achats, parler santé, travail et loisirs.' }
+    ];
+
+    const THEMES = [
+      // ==================== UNITÉ 1 : FONDATIONS ====================
+      {
+        id: 'salutations',
+        unit: 1,
+        title: 'Salutations & Politesse',
+        nlTitle: 'Begroetingen',
+        icon: '👋',
+        bg: '#58CC02',
+        border: '#46A302',
+        vocab: [
+          { nl: 'Hallo', fr: 'Bonjour / Salut', ph: 'ha-lo' },
+          { nl: 'Goedemorgen', fr: 'Bonjour (matin)', ph: 'khou-de-mor-ghen' },
+          { nl: 'Goedenavond', fr: 'Bonsoir', ph: 'khou-de-nâ-vont' },
+          { nl: 'Dank je wel', fr: 'Merci beaucoup', ph: 'dank ye vel' },
+          { nl: 'Alsjeblieft', fr: 'S’il te plaît / Voilà', ph: 'al-sye-blift' },
+          { nl: 'Tot ziens', fr: 'Au revoir', ph: 'tot zins' }
+        ],
+        lessons: [
+          {
+            id: 'sal-1', title: 'Premiers mots',
+            exercises: [
+              { type: 'choice', prompt: 'Comment dit-on « Bonjour (le matin) » ?', audio: 'Goedemorgen', options: [{ text: 'Goedemorgen', icon: '🌅' }, { text: 'Goedenavond', icon: '🌆' }, { text: 'Tot ziens', icon: '👋' }, { text: 'Nee', icon: '❌' }], answer: 'Goedemorgen', tip: '« Morgen » signifie matin (et aussi demain).' },
+              { type: 'listen', prompt: 'Écoutez et sélectionnez la bonne expression :', audio: 'Dank je wel', options: [{ text: 'Dank je wel', sub: 'Merci beaucoup' }, { text: 'Alsjeblieft', sub: 'S’il te plaît' }, { text: 'Tot morgen', sub: 'À demain' }, { text: 'Goedemiddag', sub: 'Bon après-midi' }], answer: 'Dank je wel', tip: 'Le « w » néerlandais se prononce comme un « v » doux.' },
+              { type: 'match', prompt: 'Associez chaque mot :', pairs: [{ nl: 'Ja', fr: 'Oui' }, { nl: 'Nee', fr: 'Non' }, { nl: 'Hallo', fr: 'Salut' }, { nl: 'Tot ziens', fr: 'Au revoir' }, { nl: 'Bedankt', fr: 'Merci' }], tip: 'Le « J » se prononce toujours comme un « Y ».' },
+              { type: 'blocks', prompt: 'Traduisez : « Merci beaucoup ! »', sourceText: 'Merci beaucoup !', audio: 'Dank je wel', bank: ['Dank', 'je', 'wel', 'hallo', 'ja', 'tot'], answer: ['Dank', 'je', 'wel'], tip: 'Forme polie (vous) : « Dank u wel ».' },
+              { type: 'type', prompt: 'Écrivez en néerlandais : « Au revoir »', audio: 'Tot ziens', accepted: ['tot ziens', 'doei', 'dag'], displayAnswer: 'Tot ziens', tip: '« Tot ziens » signifie littéralement « jusqu’au revoir ».' }
+            ]
+          },
+          {
+            id: 'sal-2', title: 'Politesse & Moments',
+            exercises: [
+              { type: 'choice', prompt: 'Que signifie « Goedenavond » ?', audio: 'Goedenavond', options: [{ text: 'Bonsoir', icon: '🌙' }, { text: 'Bonjour', icon: '☀️' }, { text: 'Pardon', icon: '🙏' }, { text: 'À bientôt', icon: '👋' }], answer: 'Bonsoir', tip: '« Avond » = soir.' },
+              { type: 'blocks', prompt: 'Traduisez : « Oui, s’il te plaît »', sourceText: 'Oui, s’il te plaît', audio: 'Ja alsjeblieft', bank: ['Ja', 'alsjeblieft', 'nee', 'dank', 'wel'], answer: ['Ja', 'alsjeblieft'], tip: '« Alsjeblieft » sert à demander poliment et à tendre un objet.' },
+              { type: 'listen', prompt: 'Écoutez et écrivez avec les blocs :', audio: 'Hallo hoe gaat het', mode: 'blocks', bank: ['Hallo', 'hoe', 'gaat', 'het', 'tot', 'ziens'], answer: ['Hallo', 'hoe', 'gaat', 'het'], tip: '« Hoe gaat het? » = Comment ça va ?' },
+              { type: 'type', prompt: 'Écrivez en néerlandais : « S’il te plaît »', audio: 'Alsjeblieft', accepted: ['alsjeblieft', 'alstublieft'], displayAnswer: 'Alsjeblieft', tip: '« Alstublieft » est la version formelle (vous).' }
+            ]
+          },
+          {
+            id: 'sal-3', title: 'Défi Légendaire 🏆',
+            exercises: [
+              { type: 'blocks', prompt: 'Traduisez : « Bonsoir, comment ça va ? »', sourceText: 'Bonsoir, comment ça va ?', audio: 'Goedenavond hoe gaat het', bank: ['Goedenavond', 'hoe', 'gaat', 'het', 'morgen', 'nee'], answer: ['Goedenavond', 'hoe', 'gaat', 'het'], tip: 'Parfait pour engager une conversation le soir !' },
+              { type: 'type', prompt: 'Écrivez : « Bien, merci »', audio: 'Goed dank je', accepted: ['goed dank je', 'goed dank je wel', 'goed bedankt'], displayAnswer: 'Goed, dank je', tip: '« Goed » se prononce « khout ».' },
+              { type: 'match', prompt: 'Révision express :', pairs: [{ nl: 'Goedemorgen', fr: 'Bonjour (matin)' }, { nl: 'Goedenavond', fr: 'Bonsoir' }, { nl: 'Hoe gaat het?', fr: 'Comment ça va ?' }, { nl: 'Alsjeblieft', fr: 'S’il te plaît' }], tip: 'Unité maîtrisée !' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'presentations',
+        unit: 1,
+        title: 'Présentations & Pays',
+        nlTitle: 'Voorstellen & Landen',
+        icon: '🌍',
+        bg: '#1CB0F6',
+        border: '#1899D6',
+        vocab: [
+          { nl: 'Ik heet...', fr: 'Je m’appelle...', ph: 'ik héét' },
+          { nl: 'Ik kom uit...', fr: 'Je viens de...', ph: 'ik kom eut' },
+          { nl: 'Frankrijk / België', fr: 'France / Belgique', ph: 'frank-rèk / bel-ghi-ye' },
+          { nl: 'Nederland', fr: 'Les Pays-Bas', ph: 'né-der-lant' },
+          { nl: 'Spreek je Nederlands?', fr: 'Parles-tu néerlandais ?', ph: 'sprék ye né-der-lants' }
+        ],
+        lessons: [
+          {
+            id: 'pres-1', title: 'Dire son nom',
+            exercises: [
+              { type: 'choice', prompt: 'Que signifie « Ik heet Emma » ?', audio: 'Ik heet Emma', options: [{ text: 'Je m’appelle Emma', icon: '🪪' }, { text: 'J’aime Emma', icon: '❤️' }, { text: 'Je cherche Emma', icon: '🔍' }, { text: 'Emma est ici', icon: '📍' }], answer: 'Je m’appelle Emma', tip: '« Heten » = s’appeler.' },
+              { type: 'blocks', prompt: 'Traduisez : « Je viens de Belgique »', sourceText: 'Je viens de Belgique', audio: 'Ik kom uit België', bank: ['Ik', 'kom', 'uit', 'België', 'Frankrijk', 'heet'], answer: ['Ik', 'kom', 'uit', 'België'], tip: '« Uit » signifie « de / hors de » (origine).' },
+              { type: 'match', prompt: 'Associez les pays et langues :', pairs: [{ nl: 'Frankrijk', fr: 'France' }, { nl: 'België', fr: 'Belgique' }, { nl: 'Nederland', fr: 'Pays-Bas' }, { nl: 'Frans', fr: 'Français' }, { nl: 'Nederlands', fr: 'Néerlandais' }], tip: 'Les noms de pays et langues prennent une majuscule.' },
+              { type: 'type', prompt: 'Écrivez : « Je viens de France »', audio: 'Ik kom uit Frankrijk', accepted: ['ik kom uit frankrijk'], displayAnswer: 'Ik kom uit Frankrijk', tip: '« Frankrijk » = France.' }
+            ]
+          },
+          {
+            id: 'pres-2', title: 'Langues parlées',
+            exercises: [
+              { type: 'blocks', prompt: 'Traduisez : « Je parle français et néerlandais »', sourceText: 'Je parle français et néerlandais', audio: 'Ik spreek Frans en Nederlands', bank: ['Ik', 'spreek', 'Frans', 'en', 'Nederlands', 'uit'], answer: ['Ik', 'spreek', 'Frans', 'en', 'Nederlands'], tip: '« En » = et.' },
+              { type: 'listen', prompt: 'Écoutez la question :', audio: 'Spreek je Nederlands', options: [{ text: 'Spreek je Nederlands?', sub: 'Parles-tu néerlandais ?' }, { text: 'Kom je uit Nederland?', sub: 'Viens-tu des Pays-Bas ?' }, { text: 'Hoe heet je?', sub: 'Comment t’appelles-tu ?' }], answer: 'Spreek je Nederlands?', tip: 'En question, le verbe passe avant le pronom « je ».' },
+              { type: 'type', prompt: 'Écrivez : « Je m’appelle Lucas »', audio: 'Ik heet Lucas', accepted: ['ik heet lucas'], displayAnswer: 'Ik heet Lucas', tip: 'Double voyelle « ee » = son « é » long.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'nourriture',
+        unit: 1,
+        title: 'Nourriture & Café',
+        nlTitle: 'Eten & Drinken',
+        icon: '🧀',
+        bg: '#FF9600',
+        border: '#E58600',
+        vocab: [
+          { nl: 'Het brood', fr: 'Le pain', ph: 'het brôt' },
+          { nl: 'De kaas', fr: 'Le fromage', ph: 'de kâs' },
+          { nl: 'De koffie / De thee', fr: 'Le café / Le thé', ph: 'de ko-fi / de té' },
+          { nl: 'Het water / De melk', fr: 'L’eau / Le lait', ph: 'het va-ter / de melk' },
+          { nl: 'Een biertje', fr: 'Une petite bière', ph: 'eun bir-tye' },
+          { nl: 'Lekker', fr: 'Délicieux / Bon', ph: 'lé-ker' }
+        ],
+        lessons: [
+          {
+            id: 'food-1', title: 'Pain, fromage & café',
+            exercises: [
+              { type: 'choice', prompt: 'Comment dit-on « Le fromage » ?', audio: 'De kaas', options: [{ text: 'De kaas', icon: '🧀' }, { text: 'Het brood', icon: '🍞' }, { text: 'De melk', icon: '🥛' }, { text: 'De appel', icon: '🍎' }], answer: 'De kaas', tip: 'Indispensable aux Pays-Bas !' },
+              { type: 'blocks', prompt: 'Traduisez : « Je mange du pain avec du fromage »', sourceText: 'Je mange du pain avec du fromage', audio: 'Ik eet brood met kaas', bank: ['Ik', 'eet', 'brood', 'met', 'kaas', 'drink'], answer: ['Ik', 'eet', 'brood', 'met', 'kaas'], tip: '« Met » signifie « avec ».' },
+              { type: 'match', prompt: 'Associez les boissons et aliments :', pairs: [{ nl: 'De koffie', fr: 'Le café' }, { nl: 'De thee', fr: 'Le thé' }, { nl: 'Het water', fr: 'L’eau' }, { nl: 'De melk', fr: 'Le lait' }, { nl: 'Het brood', fr: 'Le pain' }], tip: '« Het water » est neutre (« het »).' },
+              { type: 'type', prompt: 'Écrivez : « Un café, s’il te plaît »', audio: 'Een koffie alsjeblieft', accepted: ['een koffie alsjeblieft', 'een koffie alstublieft'], displayAnswer: 'Een koffie alsjeblieft', tip: '« Een » = un/une.' }
+            ]
+          },
+          {
+            id: 'food-2', title: 'En terrasse',
+            exercises: [
+              { type: 'choice', prompt: 'Que signifie « Een biertje, alstublieft » ?', audio: 'Een biertje alstublieft', options: [{ text: 'Une bière, s’il vous plaît', icon: '🍺' }, { text: 'L’addition, s’il vous plaît', icon: '🧾' }, { text: 'Un verre d’eau', icon: '💧' }, { text: 'Le menu', icon: '📋' }], answer: 'Une bière, s’il vous plaît', tip: 'La terminaison « -tje » est un diminutif affectueux très courant en néerlandais.' },
+              { type: 'blocks', prompt: 'Traduisez : « Le fromage est délicieux »', sourceText: 'Le fromage est délicieux', audio: 'De kaas is lekker', bank: ['De', 'kaas', 'is', 'lekker', 'het', 'water'], answer: ['De', 'kaas', 'is', 'lekker'], tip: '« Lekker » = bon / délicieux.' },
+              { type: 'type', prompt: 'Écrivez : « Je bois de l’eau »', audio: 'Ik drink water', accepted: ['ik drink water', 'ik drink het water'], displayAnswer: 'Ik drink water', tip: '« Drinken » = boire.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'famille',
+        unit: 1,
+        title: 'Famille & Proches',
+        nlTitle: 'Familie & Vrienden',
+        icon: '👨‍👩‍👧‍👦',
+        bg: '#CE82FF',
+        border: '#A560E8',
+        vocab: [
+          { nl: 'De moeder / De vader', fr: 'La mère / Le père', ph: 'de mou-der / de va-der' },
+          { nl: 'De broer / De zus', fr: 'Le frère / La sœur', ph: 'de brour / de zus' },
+          { nl: 'Het kind / De kinderen', fr: 'L’enfant / Les enfants', ph: 'het kint / de kin-de-ren' },
+          { nl: 'De vriend / vriendin', fr: 'L’ami / L’amie', ph: 'de vrint / vrin-din' }
+        ],
+        lessons: [
+          {
+            id: 'fam-1', title: 'La famille proche',
+            exercises: [
+              { type: 'match', prompt: 'Associez les membres de la famille :', pairs: [{ nl: 'De moeder', fr: 'La mère' }, { nl: 'De vader', fr: 'Le père' }, { nl: 'De broer', fr: 'Le frère' }, { nl: 'De zus', fr: 'La sœur' }, { nl: 'Het kind', fr: 'L’enfant' }], tip: '« oe » = son « ou » (moeder, broer).' },
+              { type: 'blocks', prompt: 'Traduisez : « Ma sœur et mon frère »', sourceText: 'Ma sœur et mon frère', audio: 'Mijn zus en mijn broer', bank: ['Mijn', 'zus', 'en', 'mijn', 'broer', 'vader'], answer: ['Mijn', 'zus', 'en', 'mijn', 'broer'], tip: '« Mijn » signifie à la fois « mon », « ma » et « mes » !' },
+              { type: 'type', prompt: 'Écrivez : « Il est mon ami »', audio: 'Hij is mijn vriend', accepted: ['hij is mijn vriend'], displayAnswer: 'Hij is mijn vriend', tip: '« Hij » = Il, « Zij » = Elle.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'nombres',
+        unit: 1,
+        title: 'Nombres & Prix',
+        nlTitle: 'Getallen & Prijzen',
+        icon: '🔢',
+        bg: '#FF4B4B',
+        border: '#EA2B2B',
+        vocab: [
+          { nl: 'Een, twee, drie', fr: 'Un, deux, trois', ph: 'één, tvé, dri' },
+          { nl: 'Vier, vijf, zes', fr: 'Quatre, cinq, six', ph: 'vir, vèf, zes' },
+          { nl: 'Zeven, acht, negen, tien', fr: 'Sept, huit, neuf, dix', ph: 'zé-ven, akht, né-ghen, tin' },
+          { nl: 'Hoeveel kost het?', fr: 'Combien ça coûte ?', ph: 'hou-vél kost het' }
+        ],
+        lessons: [
+          {
+            id: 'num-1', title: 'Compter jusqu’à 10',
+            exercises: [
+              { type: 'match', prompt: 'Associez les chiffres :', pairs: [{ nl: 'Twee', fr: '2' }, { nl: 'Drie', fr: '3' }, { nl: 'Vijf', fr: '5' }, { nl: 'Acht', fr: '8' }, { nl: 'Tien', fr: '10' }], tip: '« ie » se prononce « i » (drie, tien).' },
+              { type: 'blocks', prompt: 'Traduisez : « Combien ça coûte ? »', sourceText: 'Combien ça coûte ?', audio: 'Hoeveel kost het', bank: ['Hoeveel', 'kost', 'het', 'euro', 'tien'], answer: ['Hoeveel', 'kost', 'het'], tip: '« Hoeveel » = combien.' },
+              { type: 'type', prompt: 'Écrivez : « Dix euros »', audio: 'Tien euro', accepted: ['tien euro'], displayAnswer: 'Tien euro', tip: 'En néerlandais, « euro » reste invariable après un nombre (« tien euro »).' }
+            ]
+          }
+        ]
+      },
+
+      // ==================== UNITÉ 2 : VIE QUOTIDIENNE ====================
+      {
+        id: 'temps',
+        unit: 2,
+        title: 'Temps, Jours & Météo',
+        nlTitle: 'Tijd, Dagen & Weer',
+        icon: '🌦️',
+        bg: '#1CB0F6',
+        border: '#1899D6',
+        vocab: [
+          { nl: 'Vandaag / Morgen', fr: 'Aujourd’hui / Demain', ph: 'van-dâg / mor-ghen' },
+          { nl: 'Maandag / Zondag', fr: 'Lundi / Dimanche', ph: 'mân-dag / zon-dag' },
+          { nl: 'Het regent', fr: 'Il pleut', ph: 'het ré-ghent' },
+          { nl: 'De zon schijnt', fr: 'Le soleil brille', ph: 'de zon skhènt' },
+          { nl: 'Hoe laat is het?', fr: 'Quelle heure est-il ?', ph: 'hou lât is het' }
+        ],
+        lessons: [
+          {
+            id: 'tmp-1', title: 'La météo aux Pays-Bas',
+            exercises: [
+              { type: 'choice', prompt: 'Que signifie « Het regent vandaag » ?', audio: 'Het regent vandaag', options: [{ text: 'Il pleut aujourd’hui', icon: '🌧️' }, { text: 'Il neige demain', icon: '❄️' }, { text: 'Il fait chaud', icon: '🥵' }, { text: 'Il y a du vent', icon: '💨' }], answer: 'Il pleut aujourd’hui', tip: '« Regenen » = pleuvoir.' },
+              { type: 'blocks', prompt: 'Traduisez : « Le soleil brille »', sourceText: 'Le soleil brille', audio: 'De zon schijnt', bank: ['De', 'zon', 'schijnt', 'regent', 'het', 'vandaag'], answer: ['De', 'zon', 'schijnt'], tip: '« De zon » = le soleil.' },
+              { type: 'type', prompt: 'Écrivez : « Quelle heure est-il ? »', audio: 'Hoe laat is het', accepted: ['hoe laat is het'], displayAnswer: 'Hoe laat is het?', tip: '« Laat » = tard / heure.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'vetements',
+        unit: 2,
+        title: 'Vêtements & Couleurs',
+        nlTitle: 'Kleding & Kleuren',
+        icon: '🧥',
+        bg: '#FF9600',
+        border: '#E58600',
+        vocab: [
+          { nl: 'De jas', fr: 'Le manteau / La veste', ph: 'de yas' },
+          { nl: 'De broek', fr: 'Le pantalon', ph: 'de brouk' },
+          { nl: 'De schoenen', fr: 'Les chaussures', ph: 'de skhou-nen' },
+          { nl: 'Rood / Blauw / Groen', fr: 'Rouge / Bleu / Vert', ph: 'rôt / blaou / ghroun' },
+          { nl: 'Zwart / Wit', fr: 'Noir / Blanc', ph: 'zvart / vit' }
+        ],
+        lessons: [
+          {
+            id: 'vet-1', title: 'Couleurs et habits',
+            exercises: [
+              { type: 'match', prompt: 'Associez les couleurs :', pairs: [{ nl: 'Rood', fr: 'Rouge' }, { nl: 'Blauw', fr: 'Bleu' }, { nl: 'Groen', fr: 'Vert' }, { nl: 'Zwart', fr: 'Noir' }, { nl: 'Wit', fr: 'Blanc' }], tip: 'Très proche de l’anglais et de l’allemand !' },
+              { type: 'blocks', prompt: 'Traduisez : « Le manteau bleu »', sourceText: 'Le manteau bleu', audio: 'De blauwe jas', bank: ['De', 'blauwe', 'jas', 'broek', 'wit', 'het'], answer: ['De', 'blauwe', 'jas'], tip: 'Devant un nom avec « de », l’adjectif prend un « -e » : « blauwe ».' },
+              { type: 'type', prompt: 'Écrivez : « Les chaussures noires »', audio: 'De zwarte schoenen', accepted: ['de zwarte schoenen'], displayAnswer: 'De zwarte schoenen', tip: '« Schoen » = chaussure, « schoenen » = chaussures.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'maison',
+        unit: 2,
+        title: 'Maison & Meubles',
+        nlTitle: 'Huis & Meubels',
+        icon: '🏡',
+        bg: '#58CC02',
+        border: '#46A302',
+        vocab: [
+          { nl: 'Het huis', fr: 'La maison', ph: 'het heus' },
+          { nl: 'De keuken', fr: 'La cuisine', ph: 'de keu-ken' },
+          { nl: 'De slaapkamer', fr: 'La chambre', ph: 'de slâp-kâ-mer' },
+          { nl: 'De tafel / De stoel', fr: 'La table / La chaise', ph: 'de tâ-fel / de stoul' },
+          { nl: 'De deur / Het raam', fr: 'La porte / La fenêtre', ph: 'de deur / het râm' }
+        ],
+        lessons: [
+          {
+            id: 'mai-1', title: 'Les pièces de la maison',
+            exercises: [
+              { type: 'choice', prompt: 'Où cuisine-t-on (« De keuken ») ?', audio: 'De keuken', options: [{ text: 'Dans la cuisine', icon: '🍳' }, { text: 'Dans la chambre', icon: '🛏️' }, { text: 'Dans le jardin', icon: '🌳' }, { text: 'Au garage', icon: '🚗' }], answer: 'Dans la cuisine', tip: '« Koken » = cuisiner, « De keuken » = la cuisine.' },
+              { type: 'match', prompt: 'Associez les éléments de la maison :', pairs: [{ nl: 'Het huis', fr: 'La maison' }, { nl: 'De tafel', fr: 'La table' }, { nl: 'De stoel', fr: 'La chaise' }, { nl: 'De deur', fr: 'La porte' }, { nl: 'Het raam', fr: 'La fenêtre' }], tip: '« Het huis » utilise « het ».' },
+              { type: 'type', prompt: 'Écrivez : « La maison est grande »', audio: 'Het huis is groot', accepted: ['het huis is groot'], displayAnswer: 'Het huis is groot', tip: '« Groot » = grand.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'animaux',
+        unit: 2,
+        title: 'Animaux & Nature',
+        nlTitle: 'Dieren & Natuur',
+        icon: '🐕',
+        bg: '#CE82FF',
+        border: '#A560E8',
+        vocab: [
+          { nl: 'De hond / De kat', fr: 'Le chien / Le chat', ph: 'de hont / de kat' },
+          { nl: 'De vogel / Het paard', fr: 'L’oiseau / Le cheval', ph: 'de vô-ghel / het pârt' },
+          { nl: 'De tulp / De bloem', fr: 'La tulipe / La fleur', ph: 'de tulp / de bloum' },
+          { nl: 'Het bos / De zee', fr: 'La forêt / La mer', ph: 'het bos / de zé' }
+        ],
+        lessons: [
+          {
+            id: 'ani-1', title: 'Compagnons & Tulipes',
+            exercises: [
+              { type: 'match', prompt: 'Associez animaux et nature :', pairs: [{ nl: 'De hond', fr: 'Le chien' }, { nl: 'De kat', fr: 'Le chat' }, { nl: 'De tulp', fr: 'La tulipe' }, { nl: 'De zee', fr: 'La mer' }, { nl: 'Het bos', fr: 'La forêt' }], tip: 'La tulipe (« de tulp ») est l’emblème floral des Pays-Bas.' },
+              { type: 'blocks', prompt: 'Traduisez : « Le chien et le chat »', sourceText: 'Le chien et le chat', audio: 'De hond en de kat', bank: ['De', 'hond', 'en', 'de', 'kat', 'het'], answer: ['De', 'hond', 'en', 'de', 'kat'], tip: 'Prononcez le « h » aspiré dans « hond ».' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'verbes',
+        unit: 2,
+        title: 'Verbes Essentiels',
+        nlTitle: 'Belangrijke Werkwoorden',
+        icon: '⚡',
+        bg: '#FF4B4B',
+        border: '#EA2B2B',
+        vocab: [
+          { nl: 'Ik ben / Jij bent', fr: 'Je suis / Tu es', ph: 'ik ben / yè bent' },
+          { nl: 'Ik heb / Jij hebt', fr: 'J’ai / Tu as', ph: 'ik hep / yè hept' },
+          { nl: 'Ik ga / Wij gaan', fr: 'Je vais / Nous allons', ph: 'ik khâ / vè khân' },
+          { nl: 'Ik wil / Ik kan', fr: 'Je veux / Je peux', ph: 'ik vil / ik kan' }
+        ],
+        lessons: [
+          {
+            id: 'vrb-1', title: 'Être, Avoir, Vouloir',
+            exercises: [
+              { type: 'match', prompt: 'Associez les conjugaisons :', pairs: [{ nl: 'Ik ben', fr: 'Je suis' }, { nl: 'Ik heb', fr: 'J’ai' }, { nl: 'Ik ga', fr: 'Je vais' }, { nl: 'Ik wil', fr: 'Je veux' }, { nl: 'Ik kan', fr: 'Je peux' }], tip: 'Au présent, la 1re personne (« ik ») n’a jamais de « -t » final.' },
+              { type: 'blocks', prompt: 'Traduisez : « Je veux un café »', sourceText: 'Je veux un café', audio: 'Ik wil een koffie', bank: ['Ik', 'wil', 'een', 'koffie', 'ben', 'heb'], answer: ['Ik', 'wil', 'een', 'koffie'], tip: '« Willen » = vouloir.' },
+              { type: 'type', prompt: 'Écrivez : « J’ai un chien »', audio: 'Ik heb een hond', accepted: ['ik heb een hond'], displayAnswer: 'Ik heb een hond', tip: '« Hebben » = avoir.' }
+            ]
+          }
+        ]
+      },
+
+      // ==================== UNITÉ 3 : EXPLORATION & SOCIÉTÉ ====================
+      {
+        id: 'transports',
+        unit: 3,
+        title: 'Transports & Directions',
+        nlTitle: 'Vervoer & Richtingen',
+        icon: '🚲',
+        bg: '#FF9600',
+        border: '#E58600',
+        vocab: [
+          { nl: 'De fiets / De trein', fr: 'Le vélo / Le train', ph: 'de fits / de trèn' },
+          { nl: 'Het station', fr: 'La gare', ph: 'het sta-tsion' },
+          { nl: 'Linksaf / Rechtsaf', fr: 'À gauche / À droite', ph: 'links-af / rekhts-af' },
+          { nl: 'Rechtdoor', fr: 'Tout droit', ph: 'rekht-dôr' },
+          { nl: 'Het kaartje', fr: 'Le billet / ticket', ph: 'het kâr-tye' }
+        ],
+        lessons: [
+          {
+            id: 'trn-1', title: 'Vélo, train et itinéraire',
+            exercises: [
+              { type: 'choice', prompt: 'Que signifie « Rechtdoor » ?', audio: 'Rechtdoor', options: [{ text: 'Tout droit', icon: '⬆️' }, { text: 'À gauche', icon: '⬅️' }, { text: 'À droite', icon: '➡️' }, { text: 'Demi-tour', icon: '↩️' }], answer: 'Tout droit', tip: 'Indispensable pour demander son chemin à vélo !' },
+              { type: 'blocks', prompt: 'Traduisez : « Où est la gare ? »', sourceText: 'Où est la gare ?', audio: 'Waar is het station', bank: ['Waar', 'is', 'het', 'station', 'de', 'fiets'], answer: ['Waar', 'is', 'het', 'station'], tip: '« Waar » = Où.' },
+              { type: 'type', prompt: 'Écrivez : « Je vais en train »', audio: 'Ik ga met de trein', accepted: ['ik ga met de trein'], displayAnswer: 'Ik ga met de trein', tip: 'En néerlandais, on dit « aller avec le train » (« met de trein »).' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'shopping',
+        unit: 3,
+        title: 'Shopping & Magasins',
+        nlTitle: 'Winkelen',
+        icon: '🛍️',
+        bg: '#1CB0F6',
+        border: '#1899D6',
+        vocab: [
+          { nl: 'De supermarkt', fr: 'Le supermarché', ph: 'de su-per-markt' },
+          { nl: 'Kopen / Betalen', fr: 'Acheter / Payer', ph: 'kô-pen / be-tâ-len' },
+          { nl: 'Te duur / Goedkoop', fr: 'Trop cher / Bon marché', ph: 'te dur / khout-kôp' },
+          { nl: 'De tas / De bon', fr: 'Le sac / Le ticket de caisse', ph: 'de tas / de bon' }
+        ],
+        lessons: [
+          {
+            id: 'shp-1', title: 'Faire ses courses',
+            exercises: [
+              { type: 'match', prompt: 'Associez les mots du shopping :', pairs: [{ nl: 'De supermarkt', fr: 'Le supermarché' }, { nl: 'Kopen', fr: 'Acheter' }, { nl: 'Betalen', fr: 'Payer' }, { nl: 'Te duur', fr: 'Trop cher' }, { nl: 'Goedkoop', fr: 'Pas cher' }], tip: '« Goedkoop » = littéralement « bon achat ».' },
+              { type: 'blocks', prompt: 'Traduisez : « C’est trop cher »', sourceText: 'C’est trop cher', audio: 'Het is te duur', bank: ['Het', 'is', 'te', 'duur', 'goedkoop', 'de'], answer: ['Het', 'is', 'te', 'duur'], tip: '« Te » devant un adjectif signifie « trop ».' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'sante',
+        unit: 3,
+        title: 'Santé & Corps',
+        nlTitle: 'Gezondheid & Lichaam',
+        icon: '🩺',
+        bg: '#FF4B4B',
+        border: '#EA2B2B',
+        vocab: [
+          { nl: 'Ik ben ziek', fr: 'Je suis malade', ph: 'ik ben zik' },
+          { nl: 'Hoofdpijn / Buikpijn', fr: 'Mal de tête / Mal au ventre', ph: 'hôft-pèn / beuk-pèn' },
+          { nl: 'De dokter / De apotheek', fr: 'Le médecin / La pharmacie', ph: 'de dok-ter / de a-pô-ték' },
+          { nl: 'Het hoofd / De hand', fr: 'La tête / La main', ph: 'het hôft / de hant' }
+        ],
+        lessons: [
+          {
+            id: 'snt-1', title: 'Chez le médecin',
+            exercises: [
+              { type: 'choice', prompt: 'Comment dire « J’ai mal à la tête » ?', audio: 'Ik heb hoofdpijn', options: [{ text: 'Ik heb hoofdpijn', icon: '🤕' }, { text: 'Ik heb honger', icon: '🍽️' }, { text: 'Ik ben blij', icon: '😄' }, { text: 'Ik ga slapen', icon: '😴' }], answer: 'Ik heb hoofdpijn', tip: '« Pijn » = douleur / mal.' },
+              { type: 'type', prompt: 'Écrivez : « Je suis malade »', audio: 'Ik ben ziek', accepted: ['ik ben ziek'], displayAnswer: 'Ik ben ziek', tip: '« Ziek » = malade.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'travail',
+        unit: 3,
+        title: 'Travail & Études',
+        nlTitle: 'Werk & Studie',
+        icon: '💼',
+        bg: '#CE82FF',
+        border: '#A560E8',
+        vocab: [
+          { nl: 'Het kantoor / Het werk', fr: 'Le bureau / Le travail', ph: 'het kan-tôr / het verk' },
+          { nl: 'De vergadering', fr: 'La réunion', ph: 'de ver-ghâ-de-ring' },
+          { nl: 'Studeren / Leren', fr: 'Étudier / Apprendre', ph: 'stu-dé-ren / lé-ren' },
+          { nl: 'De collega', fr: 'Le/la collègue', ph: 'de ko-lé-gha' }
+        ],
+        lessons: [
+          {
+            id: 'wrk-1', title: 'Au bureau et à l’école',
+            exercises: [
+              { type: 'blocks', prompt: 'Traduisez : « Je travaille au bureau »', sourceText: 'Je travaille au bureau', audio: 'Ik werk op kantoor', bank: ['Ik', 'werk', 'op', 'kantoor', 'school', 'is'], answer: ['Ik', 'werk', 'op', 'kantoor'], tip: 'En néerlandais, on dit « op kantoor » (sur le bureau) pour « au bureau ».' },
+              { type: 'type', prompt: 'Écrivez : « J’apprends le néerlandais »', audio: 'Ik leer Nederlands', accepted: ['ik leer nederlands'], displayAnswer: 'Ik leer Nederlands', tip: 'Vous y êtes presque !' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'loisirs',
+        unit: 3,
+        title: 'Loisirs, Sport & Voyages',
+        nlTitle: 'Vrije tijd & Vakantie',
+        icon: '🏖️',
+        bg: '#58CC02',
+        border: '#46A302',
+        vocab: [
+          { nl: 'Op vakantie', fr: 'En vacances', ph: 'op va-kan-tsi' },
+          { nl: 'Fietsen / Zwemmen', fr: 'Faire du vélo / Nager', ph: 'fit-sen / zve-men' },
+          { nl: 'Voetbal', fr: 'Le football', ph: 'vout-bal' },
+          { nl: 'Het museum / Het strand', fr: 'Le musée / La plage', ph: 'het mu-zé-um / het strant' }
+        ],
+        lessons: [
+          {
+            id: 'loi-1', title: 'Vacances et détente',
+            exercises: [
+              { type: 'match', prompt: 'Associez les loisirs :', pairs: [{ nl: 'Op vakantie', fr: 'En vacances' }, { nl: 'Zwemmen', fr: 'Nager' }, { nl: 'Het strand', fr: 'La plage' }, { nl: 'Het museum', fr: 'Le musée' }, { nl: 'Fietsen', fr: 'Faire du vélo' }], tip: 'La côte belge et néerlandaise (« het strand ») est magnifique !' },
+              { type: 'blocks', prompt: 'Traduisez : « Nous allons en vacances »', sourceText: 'Nous allons en vacances', audio: 'Wij gaan op vakantie', bank: ['Wij', 'gaan', 'op', 'vakantie', 'strand', 'ik'], answer: ['Wij', 'gaan', 'op', 'vakantie'], tip: '« Wij » = Nous.' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const LEAGUES = [
+      { name: 'Ligue Bronze', minXp: 0, icon: '🥉', color: '#CD7F32' },
+      { name: 'Ligue Argent', minXp: 100, icon: '🥈', color: '#9E9E9E' },
+      { name: 'Ligue Or', minXp: 250, icon: '🥇', color: '#FFC800' },
+      { name: 'Ligue Saphir', minXp: 500, icon: '💠', color: '#1CB0F6' },
+      { name: 'Ligue Diamant', minXp: 1000, icon: '💎', color: '#CE82FF' }
+    ];
+
+    /**
+     * 4. CONTRÔLEUR PRINCIPAL SUPERLINGO
+     */
+    const app = {
+      state: {
+        xp: 0,
+        gems: 50,
+        streak: 1,
+        hearts: 5,
+        maxHearts: 5,
+        completedLessons: [],
+        mistakesQueue: [], // Stocke les exercices ratés pour l'onglet Révision
+        muted: false,
+        lastDay: new Date().toDateString()
+      },
+
+      tab: 'learn', // 'learn' | 'lexicon' | 'practice' | 'profile' | 'lesson' | 'victory'
+      selectedUnit: 1,
+      selectedThemeId: 'salutations',
+      lexiconFilter: 'all',
+      lexiconSearch: '',
+
+      activeTheme: null,
+      activeLesson: null,
+      mode: 'normal', // 'normal' | 'recovery' | 'practice'
+      exIdx: 0,
+      correctCount: 0,
+      totalAnswered: 0,
+
+      exState: {},
+
+      init() {
+        this.load();
+        this.updateUI();
+        this.render();
+      },
+
+      load() {
+        try {
+          const raw = localStorage.getItem('superlingo_android_v1');
+          if (raw) {
+            this.state = { ...this.state, ...JSON.parse(raw) };
+            AudioEngine.muted = !!this.state.muted;
+          }
+        } catch (e) {}
+      },
+
+      save() {
+        try {
+          localStorage.setItem('superlingo_android_v1', JSON.stringify(this.state));
+        } catch (e) {}
+      },
+
+      updateUI() {
+        document.getElementById('stat-streak').textContent = this.state.streak;
+        document.getElementById('stat-gems').textContent = this.state.gems;
+        document.getElementById('stat-hearts').textContent = this.state.hearts;
+
+        const badge = document.getElementById('mistakes-badge');
+        if (this.state.mistakesQueue.length > 0) {
+          badge.textContent = this.state.mistakesQueue.length;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+
+        // Afficher/Masquer la barre de navigation inférieure Android pendant une leçon
+        const bottomNav = document.getElementById('android-bottom-nav');
+        if (this.tab === 'lesson' || this.tab === 'victory') {
+          bottomNav.classList.add('hidden');
+        } else {
+          bottomNav.classList.remove('hidden');
+        }
+
+        // Coloration de l'onglet actif
+        ['learn', 'lexicon', 'practice', 'profile'].forEach(t => {
+          const el = document.getElementById(`tab-${t}`);
+          if (!el) return;
+          if (this.tab === t) {
+            el.className = 'flex flex-col items-center justify-center py-1 rounded-2xl transition bg-duo-blueLight text-duo-blue';
+          } else {
+            el.className = 'flex flex-col items-center justify-center py-1 rounded-2xl transition text-duo-grayText hover:bg-gray-100';
+          }
+        });
+      },
+
+      navigate(target) {
+        AudioEngine.playClick();
+        this.tab = target;
+        this.updateUI();
+        this.render();
+        document.getElementById('app-content').scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      showToast(msg, icon = '✨') {
+        const box = document.getElementById('toast-box');
+        document.getElementById('toast-icon').textContent = icon;
+        document.getElementById('toast-msg').textContent = msg;
+        box.classList.remove('hidden');
+        box.classList.add('flex');
+        clearTimeout(this._tTimer);
+        this._tTimer = setTimeout(() => {
+          box.classList.add('hidden');
+          box.classList.remove('flex');
+        }, 2800);
+      },
+
+      /* --- Modales Vies & Installation Android --- */
+      openHeartsModal() {
+        AudioEngine.playClick();
+        document.getElementById('modal-hearts-val').textContent = this.state.hearts;
+        const m = document.getElementById('hearts-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      },
+      closeHeartsModal() {
+        const m = document.getElementById('hearts-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      },
+      buyHeartsWithGems() {
+        if (this.state.gems < 20) {
+          this.showToast('Pas assez de gemmes (20 💎 requis) !', '💎');
+          return;
+        }
+        AudioEngine.playSuccess();
+        this.state.gems -= 20;
+        this.state.hearts = 5;
+        this.save();
+        this.updateUI();
+        this.closeHeartsModal();
+        this.showToast('Vies rechargées au maximum !', '❤️');
+      },
+      refillHeartsFree() {
+        AudioEngine.playSuccess();
+        this.state.hearts = 5;
+        this.save();
+        this.updateUI();
+        this.closeHeartsModal();
+        this.showToast('5 cœurs rechargés gratuitement !', '❤️');
+      },
+
+      openInstallModal() {
+        AudioEngine.playClick();
+        const m = document.getElementById('install-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      },
+      closeInstallModal() {
+        const m = document.getElementById('install-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      },
+      async triggerNativeInstall() {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          this.showToast('SuperLingo installé sur votre Android !', '🎉');
+        }
+        deferredInstallPrompt = null;
+        this.closeInstallModal();
+      },
+
+      /* --- Démarrage des Leçons & Modes --- */
+      startLesson(themeId, lessonId) {
+        if (this.state.hearts <= 0) {
+          this.openHeartsModal();
+          this.showToast('Plus de cœurs ! Rechargez pour jouer.', '💔');
+          return;
+        }
+        const theme = THEMES.find(t => t.id === themeId);
+        const lesson = theme.lessons.find(l => l.id === lessonId);
+        if (!theme || !lesson) return;
+
+        AudioEngine.playClick();
+        this.mode = 'normal';
+        this.activeTheme = theme;
+        this.activeLesson = lesson;
+        this.beginSession();
+      },
+
+      startHeartRecovery() {
+        this.closeHeartsModal();
+        const pool = [THEMES[0].lessons[0].exercises[0], THEMES[2].lessons[0].exercises[0], THEMES[4].lessons[0].exercises[0]];
+        this.mode = 'recovery';
+        this.activeTheme = { title: 'Récupération de cœurs', icon: '❤️' };
+        this.activeLesson = { id: 'recovery', title: 'Défi Cœurs', exercises: pool };
+        this.beginSession();
+      },
+
+      startPracticeSession(onlyMistakes = false) {
+        let exercises = [];
+        if (onlyMistakes && this.state.mistakesQueue.length > 0) {
+          exercises = [...this.state.mistakesQueue].slice(0, 10);
+        } else {
+          // Mélanger 10 exercices aléatoires parmi tous les 15 thèmes
+          const allEx = THEMES.flatMap(t => t.lessons.flatMap(l => l.exercises));
+          exercises = allEx.sort(() => Math.random() - 0.5).slice(0, 10);
+        }
+        AudioEngine.playClick();
+        this.mode = onlyMistakes ? 'mistakes' : 'practice';
+        this.activeTheme = { title: onlyMistakes ? 'Correction des erreurs' : 'Défi Rapide (10 questions)', icon: '🏋️' };
+        this.activeLesson = { id: 'practice', title: 'Session de révision', exercises };
+        this.beginSession();
+      },
+
+      beginSession() {
+        this.exIdx = 0;
+        this.correctCount = 0;
+        this.totalAnswered = 0;
+        this.resetExState();
+        this.tab = 'lesson';
+        this.updateUI();
+        this.render();
+        const first = this.activeLesson.exercises[0];
+        if (first && first.audio && first.type === 'listen') {
+          setTimeout(() => AudioEngine.speakDutch(first.audio), 350);
+        }
+      },
+
+      resetExState() {
+        this.exState = {
+          answered: false,
+          isCorrect: false,
+          selectedOption: null,
+          selectedBlocks: [],
+          shuffledBank: null,
+          matchedPairs: [],
+          shuffledLeft: null,
+          shuffledRight: null,
+          selectedMatchLeft: null,
+          selectedMatchRight: null,
+          wrongFlash: false,
+          typedText: ''
+        };
+      },
+
+      spawnConfetti() {
+        const colors = ['#58CC02', '#1CB0F6', '#FF9600', '#FFC800', '#CE82FF', '#FF4B4B'];
+        for (let i = 0; i < 40; i++) {
+          const el = document.createElement('div');
+          el.className = 'confetti-piece rounded-xs';
+          el.style.left = Math.random() * 100 + 'vw';
+          el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          el.style.animationDuration = (1.5 + Math.random() * 1.5) + 's';
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 3200);
+        }
+      },
+
+      /* ==================== RENDU DES 6 ÉCRANS ==================== */
+      render() {
+        const root = document.getElementById('app-content');
+        if (this.tab === 'learn') root.innerHTML = this.renderLearnTab();
+        else if (this.tab === 'lexicon') root.innerHTML = this.renderLexiconTab();
+        else if (this.tab === 'practice') root.innerHTML = this.renderPracticeTab();
+        else if (this.tab === 'profile') root.innerHTML = this.renderProfileTab();
+        else if (this.tab === 'lesson') {
+          root.innerHTML = this.renderLessonScreen();
+          const inp = document.getElementById('type-input');
+          if (inp && !this.exState.answered) inp.focus();
+        } else if (this.tab === 'victory') {
+          root.innerHTML = this.renderVictoryScreen();
+        }
+      },
+
+      /* --- ONGLET 1 : APPRENDRE (15 THÈMES EN 3 UNITÉS + PARCOURS) --- */
+      renderLearnTab() {
+        const unitThemes = THEMES.filter(t => t.unit === this.selectedUnit);
+        const currentUnitObj = UNITS.find(u => u.id === this.selectedUnit);
+        const activeTheme = unitThemes.find(t => t.id === this.selectedThemeId) || unitThemes[0];
+        this.selectedThemeId = activeTheme.id;
+
+        const totalLessons = THEMES.reduce((s, t) => s + t.lessons.length, 0);
+        const doneCount = this.state.completedLessons.length;
+
+        return `
+          <div class="p-4 space-y-4">
+            <!-- Sélecteur d'Unités (3 Sections Duolingo) -->
+            <div class="grid grid-cols-3 gap-1.5 bg-gray-100 p-1.5 rounded-2xl">
+              ${UNITS.map(u => {
+                const isAct = u.id === this.selectedUnit;
+                return `
+                  <button onclick="app.selectedUnit=${u.id}; app.render();"
+                    class="py-2 px-2 rounded-xl font-black text-xs transition ${
+                      isAct ? 'bg-white text-duo-darkText shadow-xs' : 'text-duo-grayText'
+                    }">
+                    Unité ${u.id}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Bannière de l'Unité active -->
+            <div class="rounded-2xl p-4 text-white shadow-xs" style="background-color: ${currentUnitObj.color};">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-black uppercase tracking-wider opacity-90">Parcours Néerlandais • ${doneCount}/${totalLessons} leçons</span>
+                <span class="text-xs font-black bg-white/20 px-2 py-0.5 rounded-lg">15 Thèmes</span>
+              </div>
+              <h1 class="text-lg font-black mt-0.5">${currentUnitObj.title}</h1>
+              <p class="text-xs font-semibold opacity-95 mt-0.5">${currentUnitObj.desc}</p>
+            </div>
+
+            <!-- Carrousel / Grille des 5 thèmes de l'Unité sélectionnée -->
+            <div>
+              <div class="text-[11px] font-black uppercase tracking-wider text-duo-grayText mb-2">
+                Choisir un thème dans cette unité :
+              </div>
+              <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                ${unitThemes.map(t => {
+                  const isSel = t.id === activeTheme.id;
+                  const tDone = t.lessons.filter(l => this.state.completedLessons.includes(l.id)).length;
+                  const allDone = tDone === t.lessons.length;
+                  return `
+                    <button onclick="AudioEngine.playClick(); app.selectedThemeId='${t.id}'; app.render();"
+                      class="shrink-0 w-32 p-3 rounded-2xl border-2 text-left transition flex flex-col justify-between ${
+                        isSel ? 'bg-duo-blueLight border-duo-blue border-b-4' : 'bg-white border-duo-grayBorder border-b-4'
+                      }">
+                      <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-2xl">${t.icon}</span>
+                        <span class="text-[11px] font-black ${allDone ? 'text-duo-yellowDark' : 'text-duo-grayText'}">
+                          ${allDone ? '👑' : `${tDone}/${t.lessons.length}`}
+                        </span>
+                      </div>
+                      <div class="font-black text-xs leading-tight text-duo-darkText line-clamp-2">${t.title}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Chemin des leçons du thème sélectionné (Style Duolingo vertical) -->
+            <div class="bg-gray-50 border-2 border-duo-grayBorder rounded-3xl p-5">
+              <div class="flex items-center justify-between mb-5 pb-3 border-b-2 border-gray-200/70">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-3xl">${activeTheme.icon}</span>
+                  <div>
+                    <div class="text-[11px] font-black uppercase text-duo-grayText">${activeTheme.nlTitle}</div>
+                    <h2 class="text-base font-black text-duo-darkText">${activeTheme.title}</h2>
+                  </div>
+                </div>
+                <button onclick="app.lexiconFilter='${activeTheme.id}'; app.navigate('lexicon');"
+                  class="px-3 py-1.5 rounded-xl bg-white border-2 border-duo-grayBorder text-xs font-extrabold text-duo-blue">
+                  📖 Mots
+                </button>
+              </div>
+
+              <!-- Nœuds ronds en zigzag -->
+              <div class="flex flex-col items-center space-y-5 py-2">
+                ${activeTheme.lessons.map((lesson, idx) => {
+                  const done = this.state.completedLessons.includes(lesson.id);
+                  const shift = idx % 2 === 1 ? 'translate-x-7' : (idx === 2 ? '-translate-x-7' : '');
+                  return `
+                    <div class="flex flex-col items-center ${shift}">
+                      <button onclick="app.startLesson('${activeTheme.id}', '${lesson.id}')"
+                        class="relative w-20 h-20 rounded-full flex items-center justify-center text-3xl text-white font-black shadow-md btn-3d"
+                        style="background-color: ${done ? '#FFC800' : activeTheme.bg}; border-bottom: 6px solid ${done ? '#E5B400' : activeTheme.border};">
+                        ${done ? '👑' : (idx === activeTheme.lessons.length - 1 ? '🏆' : '⭐')}
+                        <span class="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-white text-duo-darkText border-2 border-gray-200 text-[11px] font-black flex items-center justify-center">
+                          ${idx + 1}
+                        </span>
+                      </button>
+                      <div onclick="app.startLesson('${activeTheme.id}', '${lesson.id}')"
+                        class="mt-2 bg-white border-2 ${done ? 'border-duo-yellow' : 'border-duo-grayBorder'} rounded-2xl px-3.5 py-2 text-center cursor-pointer shadow-2xs">
+                        <div class="font-black text-xs text-duo-darkText">${lesson.title}</div>
+                        <div class="text-[11px] font-extrabold ${done ? 'text-duo-yellowDark' : 'text-duo-green'} mt-0.5">
+                          ${done ? 'Rejouer • +10 XP' : 'Commencer • +20 XP'}
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Accès rapide aux 15 thèmes en liste compacte -->
+            <div class="pt-1">
+              <div class="text-[11px] font-black uppercase tracking-wider text-duo-grayText mb-2">
+                Tous les thèmes disponibles (15) :
+              </div>
+              <div class="grid grid-cols-1 gap-2">
+                ${THEMES.map((t, i) => {
+                  const tDone = t.lessons.filter(l => this.state.completedLessons.includes(l.id)).length;
+                  return `
+                    <button onclick="app.selectedUnit=${t.unit}; app.selectedThemeId='${t.id}'; app.render(); document.getElementById('app-content').scrollTo({top:0, behavior:'smooth'});"
+                      class="flex items-center justify-between p-3 rounded-2xl bg-white border-2 border-duo-grayBorder hover:border-duo-blue transition text-left">
+                      <div class="flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-xl flex items-center justify-center text-xl text-white shrink-0" style="background-color: ${t.bg};">
+                          ${t.icon}
+                        </span>
+                        <div>
+                          <div class="font-black text-sm text-duo-darkText">${i + 1}. ${t.title}</div>
+                          <div class="text-xs font-bold text-duo-grayText">Unité ${t.unit} • ${t.nlTitle}</div>
+                        </div>
+                      </div>
+                      <span class="text-xs font-black px-2.5 py-1 rounded-xl ${tDone === t.lessons.length ? 'bg-duo-yellowLight text-duo-yellowDark' : 'bg-gray-100 text-duo-grayText'}">
+                        ${tDone}/${t.lessons.length}
+                      </span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /* --- ONGLET 2 : LEXIQUE AUDIO --- */
+      renderLexiconTab() {
+        const q = (this.lexiconSearch || '').toLowerCase().trim();
+        const baseList = this.lexiconFilter === 'all' ? THEMES : THEMES.filter(t => t.id === this.lexiconFilter);
+        const list = baseList.map(t => ({
+          ...t,
+          vocab: q ? t.vocab.filter(v => v.nl.toLowerCase().includes(q) || v.fr.toLowerCase().includes(q)) : t.vocab
+        })).filter(t => t.vocab.length > 0);
+
+        return `
+          <div class="p-4 space-y-4">
+            <div>
+              <h1 class="text-xl font-black text-duo-darkText">📖 Dictionnaire Audio NL</h1>
+              <p class="text-xs font-bold text-duo-grayText">Recherchez ou appuyez sur un mot pour l'écouter.</p>
+            </div>
+
+            <!-- Barre de recherche rapide -->
+            <div class="relative">
+              <input type="text" value="${this.lexiconSearch || ''}"
+                oninput="app.lexiconSearch=this.value; app.render();"
+                placeholder="🔍 Rechercher un mot en français ou néerlandais..."
+                class="w-full px-4 py-2.5 rounded-2xl bg-gray-100 border-2 border-duo-grayBorder focus:border-duo-blue focus:bg-white text-sm font-bold outline-none" />
+              ${this.lexiconSearch ? `<button onclick="app.lexiconSearch=''; app.render();" class="absolute right-3 top-2.5 text-xs font-black text-duo-grayText">✕</button>` : ''}
+            </div>
+
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              <button onclick="app.lexiconFilter='all'; app.render()"
+                class="shrink-0 px-3 py-1.5 rounded-xl font-black text-xs ${this.lexiconFilter === 'all' ? 'bg-duo-green text-white' : 'bg-gray-100 text-duo-grayText'}">
+                Tous (15)
+              </button>
+              ${THEMES.map(t => `
+                <button onclick="app.lexiconFilter='${t.id}'; app.render()"
+                  class="shrink-0 px-3 py-1.5 rounded-xl font-black text-xs flex items-center gap-1 ${this.lexiconFilter === t.id ? 'bg-duo-blue text-white' : 'bg-gray-100 text-duo-grayText'}">
+                  <span>${t.icon}</span>
+                  <span>${t.title}</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="space-y-5">
+              ${list.length === 0 ? `
+                <div class="text-center py-8 text-sm font-bold text-duo-grayText">Aucun mot trouvé pour « ${this.lexiconSearch} ».</div>
+              ` : list.map(t => `
+                <div>
+                  <h2 class="text-sm font-black text-duo-darkText mb-2 flex items-center gap-1.5">
+                    <span>${t.icon}</span>
+                    <span>${t.title}</span>
+                  </h2>
+                  <div class="space-y-2">
+                    ${t.vocab.map(v => `
+                      <div onclick="AudioEngine.speakDutch('${v.nl.replace(/'/g, "\\'")}')"
+                        class="bg-white border-2 border-duo-grayBorder rounded-2xl p-3 flex items-center justify-between gap-2 active:bg-duo-blueLight/40 cursor-pointer">
+                        <div>
+                          <div class="font-black text-sm text-duo-darkText">${v.nl}</div>
+                          <div class="text-xs font-bold text-duo-grayText">${v.fr} <span class="text-duo-blue ml-1">[${v.ph}]</span></div>
+                        </div>
+                        <div class="flex gap-1.5">
+                          <button onclick="event.stopPropagation(); AudioEngine.speakDutch('${v.nl.replace(/'/g, "\\'")}', false)"
+                            class="w-9 h-9 rounded-xl btn-3d btn-blue flex items-center justify-center text-sm">🔊</button>
+                          <button onclick="event.stopPropagation(); AudioEngine.speakDutch('${v.nl.replace(/'/g, "\\'")}', true)"
+                            class="w-9 h-9 rounded-xl btn-3d btn-white flex items-center justify-center text-xs">🐢</button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      /* --- ONGLET 3 : RÉVISION & ERREURS --- */
+      renderPracticeTab() {
+        const mCount = this.state.mistakesQueue.length;
+        return `
+          <div class="p-4 space-y-4">
+            <div class="bg-duo-blueLight border-2 border-duo-blue/30 rounded-3xl p-5 text-center">
+              <div class="text-5xl mb-2 animate-float">🏋️‍♂️</div>
+              <h1 class="text-xl font-black text-duo-darkText">Centre d'entraînement</h1>
+              <p class="text-xs font-bold text-duo-grayText mt-1">
+                Consolidez votre mémoire et gagnez des XP sans perdre de cœurs !
+              </p>
+            </div>
+
+            <!-- Carte Erreurs à corriger -->
+            <div class="bg-white border-2 border-duo-grayBorder rounded-3xl p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-duo-redLight text-duo-red flex items-center justify-center text-2xl shrink-0">
+                  🎯
+                </div>
+                <div>
+                  <h2 class="font-black text-base text-duo-darkText">Mes erreurs passées</h2>
+                  <p class="text-xs font-bold text-duo-grayText">
+                    ${mCount > 0 ? `${mCount} exercice(s) à revoir` : 'Aucune erreur en attente, bravo !'}
+                  </p>
+                </div>
+              </div>
+              <button ${mCount === 0 ? 'disabled' : ''} onclick="app.startPracticeSession(true)"
+                class="px-4 py-2.5 rounded-2xl font-black text-xs uppercase btn-3d ${mCount > 0 ? 'btn-red' : 'btn-disabled'}">
+                Revoir
+              </button>
+            </div>
+
+            <!-- Carte Mix Quotidien 10 Questions -->
+            <div class="bg-white border-2 border-duo-grayBorder rounded-3xl p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-duo-greenLight text-duo-greenDark flex items-center justify-center text-2xl shrink-0">
+                  ⚡
+                </div>
+                <div>
+                  <h2 class="font-black text-base text-duo-darkText">Défi Mix 15 Thèmes</h2>
+                  <p class="text-xs font-bold text-duo-grayText">10 questions variées (+20 XP)</p>
+                </div>
+              </div>
+              <button onclick="app.startPracticeSession(false)"
+                class="px-4 py-2.5 rounded-2xl font-black text-xs uppercase btn-3d btn-green">
+                Lancer
+              </button>
+            </div>
+
+            <!-- Guide express de prononciation néerlandaise -->
+            <div class="bg-duo-orangeLight/70 border-2 border-duo-orange/30 rounded-3xl p-4 space-y-2">
+              <h3 class="font-black text-sm text-duo-orangeDark">🇳🇱 Mémo Prononciation Néerlandaise</h3>
+              <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+                <div class="bg-white p-2.5 rounded-xl border border-orange-200"><strong class="text-duo-orange">oe</strong> → « ou » (boer = bour)</div>
+                <div class="bg-white p-2.5 rounded-xl border border-orange-200"><strong class="text-duo-orange">ie</strong> → « i » (drie = dri)</div>
+                <div class="bg-white p-2.5 rounded-xl border border-orange-200"><strong class="text-duo-orange">ij / ei</strong> → « èy » (trein)</div>
+                <div class="bg-white p-2.5 rounded-xl border border-orange-200"><strong class="text-duo-orange">j</strong> → « y » (ja = ya)</div>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /* --- ONGLET 4 : CENTRE D'INSTALLATION ANDROID (PWA + EXPORT AUTONOME / APK) & PROFIL --- */
+      renderProfileTab() {
+        const currentLeague = [...LEAGUES].reverse().find(l => this.state.xp >= l.minXp) || LEAGUES[0];
+        const totalLessons = THEMES.reduce((s, t) => s + t.lessons.length, 0);
+        const isAndroid = /Android/i.test(navigator.userAgent);
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+        return `
+          <div class="p-4 space-y-4">
+            <!-- CENTRE D'INSTALLATION ANDROID DÉDIÉ -->
+            <div class="bg-gradient-to-br from-duo-green to-duo-greenDark rounded-3xl p-5 text-white shadow-md space-y-3.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-black uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-lg">
+                  ${isStandalone ? '✅ Application Installée' : (isAndroid ? '📱 Smartphone Android détecté' : '📲 Android PWA & APK')}
+                </span>
+                <img src="${AndroidInstaller.icon192DataUrl}" alt="Icône SuperLingo" class="w-11 h-11 rounded-2xl border-2 border-white/50 shadow-xs" />
+              </div>
+
+              <div>
+                <h1 class="text-xl font-black leading-tight">Installer SuperLingo sur Android</h1>
+                <p class="text-xs font-bold text-white/90 mt-1">
+                  Utilisez SuperLingo comme une vraie application mobile plein écran avec icône sur l'écran d'accueil et mode hors-ligne.
+                </p>
+              </div>
+
+              <!-- 1. Installation directe PWA (beforeinstallprompt) -->
+              ${deferredInstallPrompt ? `
+                <button onclick="app.triggerNativeInstall()"
+                  class="w-full py-3.5 px-4 rounded-2xl font-black text-sm uppercase tracking-wide bg-white text-duo-greenDark border-b-4 border-gray-200 btn-3d flex items-center justify-center gap-2 shadow-sm">
+                  <span>📲</span>
+                  <span>Installer SuperLingo sur Android</span>
+                </button>
+              ` : `
+                <div class="bg-black/15 rounded-2xl p-3 text-xs font-bold space-y-1.5">
+                  <div class="font-black text-duo-yellowLight uppercase text-[11px]">Option 1 • Installation directe Chrome Android :</div>
+                  <div>1. Ouvrez le menu <strong>⋮</strong> en haut à droite de Chrome.</div>
+                  <div>2. Appuyez sur <strong>« Installer l'application »</strong> ou <strong>« Ajouter à l'écran d'accueil »</strong>.</div>
+                </div>
+              `}
+
+              <!-- 2. Téléchargements autonomes & Kit APK -->
+              <div class="pt-1 space-y-2">
+                <div class="font-black text-duo-yellowLight uppercase text-[11px]">Option 2 • Télécharger sur téléphone ou PC :</div>
+                <button onclick="AndroidInstaller.downloadStandaloneHTML()"
+                  class="w-full py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-duo-blue text-white border-b-4 border-duo-blueDark btn-3d flex items-center justify-center gap-2">
+                  <span>⬇️</span>
+                  <span>Télécharger le fichier Android autonome (SuperLingo.html)</span>
+                </button>
+
+                <button onclick="AndroidInstaller.downloadAPKKit()"
+                  class="w-full py-3 px-4 rounded-2xl font-black text-xs sm:text-sm bg-duo-orange text-white border-b-4 border-duo-orangeDark btn-3d flex items-center justify-center gap-2">
+                  <span>📦</span>
+                  <span>Télécharger le kit APK / TWA (manifest + sw + html + icône)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Guide Express pour générer un fichier .APK sans coder -->
+            <div class="bg-duo-blueLight/60 border-2 border-duo-blue/30 rounded-3xl p-4 space-y-2">
+              <h2 class="font-black text-sm text-duo-blueDark flex items-center gap-1.5">
+                <span>🤖</span>
+                <span>Comment obtenir un fichier .APK installable ?</span>
+              </h2>
+              <ol class="text-xs font-bold text-duo-darkText space-y-1.5 list-decimal list-inside">
+                <li>Cliquez sur <strong>« Télécharger le kit APK / TWA »</strong> ci-dessus.</li>
+                <li>Hébergez gratuitement les 4 fichiers (sur GitHub Pages, Netlify ou Vercel).</li>
+                <li>Collez l'URL sur <strong>pwabuilder.com</strong> et cliquez sur <em>Package for Stores → Android</em> pour télécharger votre fichier <strong>SuperLingo.apk</strong> signé !</li>
+              </ol>
+            </div>
+
+            <!-- Carte Profil & Ligue -->
+            <div class="bg-white border-2 border-duo-grayBorder rounded-3xl p-4 flex items-center gap-3.5">
+              <div class="w-14 h-14 rounded-2xl bg-duo-green border-b-4 border-duo-greenDark flex items-center justify-center text-3xl text-white shrink-0">
+                🦉
+              </div>
+              <div>
+                <h2 class="text-base font-black text-duo-darkText">Votre Progression SuperLingo</h2>
+                <p class="text-xs font-bold text-duo-grayText">Français 🇫🇷 → Néerlandais 🇳🇱</p>
+                <div class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-black text-white" style="background-color: ${currentLeague.color};">
+                  <span>${currentLeague.icon}</span>
+                  <span>${currentLeague.name}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Statistiques en grille 2x2 -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="bg-white border-2 border-duo-grayBorder rounded-2xl p-3">
+                <div class="text-xl mb-0.5">🔥</div>
+                <div class="text-base font-black text-duo-darkText">${this.state.streak} jour(s)</div>
+                <div class="text-[11px] font-bold text-duo-grayText">Série actuelle</div>
+              </div>
+              <div class="bg-white border-2 border-duo-grayBorder rounded-2xl p-3">
+                <div class="text-xl mb-0.5">⚡</div>
+                <div class="text-base font-black text-duo-darkText">${this.state.xp} XP</div>
+                <div class="text-[11px] font-bold text-duo-grayText">Expérience totale</div>
+              </div>
+              <div class="bg-white border-2 border-duo-grayBorder rounded-2xl p-3">
+                <div class="text-xl mb-0.5">👑</div>
+                <div class="text-base font-black text-duo-darkText">${this.state.completedLessons.length} / ${totalLessons}</div>
+                <div class="text-[11px] font-bold text-duo-grayText">Leçons réussies</div>
+              </div>
+              <div class="bg-white border-2 border-duo-grayBorder rounded-2xl p-3">
+                <div class="text-xl mb-0.5">💎</div>
+                <div class="text-base font-black text-duo-darkText">${this.state.gems}</div>
+                <div class="text-[11px] font-bold text-duo-grayText">Gemmes disponibles</div>
+              </div>
+            </div>
+
+            <!-- Paramètres Audio & Réinitialisation -->
+            <div class="bg-white border-2 border-duo-grayBorder rounded-3xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-sm text-duo-darkText">🔊 Effets sonores & vibrations</span>
+                <button onclick="app.state.muted = !app.state.muted; AudioEngine.muted = app.state.muted; app.save(); app.render();"
+                  class="px-3.5 py-1.5 rounded-xl font-black text-xs ${!this.state.muted ? 'bg-duo-green text-white' : 'bg-gray-200 text-gray-600'}">
+                  ${!this.state.muted ? 'ACTIVÉ' : 'COUPÉ'}
+                </button>
+              </div>
+
+              <button onclick="if(confirm('Réinitialiser toute votre progression ?')){ localStorage.removeItem('superlingo_android_v1'); location.reload(); }"
+                class="w-full py-2 rounded-xl font-extrabold text-xs text-duo-red hover:bg-duo-redLight/40">
+                Réinitialiser la progression
+              </button>
+            </div>
+          </div>
+        `;
+      },
+
+      /* --- ÉCRAN DE LEÇON INTERACTIVE --- */
+      renderLessonScreen() {
+        const lesson = this.activeLesson;
+        const ex = lesson.exercises[this.exIdx];
+        const total = lesson.exercises.length;
+        const pct = Math.round(((this.exIdx + (this.exState.answered ? 1 : 0)) / total) * 100);
+        const canCheck = this.canSubmit(ex);
+
+        return `
+          <div class="flex-1 flex flex-col justify-between bg-white min-h-[calc(100dvh-64px)]">
+            <!-- Header de leçon -->
+            <div class="px-4 pt-4 pb-2 flex items-center gap-3">
+              <button onclick="app.navigate('learn')" class="text-duo-grayText text-xl font-black p-1">✕</button>
+              <div class="flex-1 h-3.5 bg-gray-200 rounded-full overflow-hidden">
+                <div class="h-full bg-duo-green rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+              <div class="font-black text-duo-red text-sm flex items-center gap-1">
+                <span>❤️</span><span>${this.state.hearts}</span>
+              </div>
+            </div>
+
+            <!-- Question -->
+            <div class="px-4 py-3 flex-1 flex flex-col justify-center">
+              <div class="text-[11px] font-black uppercase text-duo-purpleDark mb-1">
+                Question ${this.exIdx + 1}/${total}
+              </div>
+              <h2 class="text-lg sm:text-xl font-black text-duo-darkText mb-4 leading-snug">
+                ${ex.prompt}
+              </h2>
+
+              ${ex.audio ? `
+                <div class="flex flex-wrap items-center gap-2 mb-5">
+                  <button onclick="AudioEngine.speakDutch('${ex.audio.replace(/'/g, "\\'")}', false)"
+                    class="btn-3d btn-blue px-4 py-2.5 rounded-2xl font-black text-sm flex items-center gap-2">
+                    <span>🔊</span><span>Écouter</span>
+                  </button>
+                  <button onclick="AudioEngine.speakDutch('${ex.audio.replace(/'/g, "\\'")}', true)"
+                    class="btn-3d btn-white px-3 py-2.5 rounded-2xl font-black text-sm text-duo-blue">
+                    🐢
+                  </button>
+                  ${ex.sourceText ? `
+                    <div class="px-3.5 py-2 bg-gray-100 rounded-2xl border-2 border-gray-200 font-extrabold text-sm text-duo-darkText">
+                      « ${ex.sourceText} »
+                    </div>
+                  ` : ''}
+                </div>
+              ` : (ex.sourceText ? `
+                <div class="mb-5 p-3.5 bg-gray-100 rounded-2xl border-2 border-gray-200 font-extrabold text-base text-duo-darkText">
+                  « ${ex.sourceText} »
+                </div>
+              ` : '')}
+
+              <div>${this.renderExBody(ex)}</div>
+            </div>
+
+            <!-- Barre de validation / Feedback -->
+            ${this.renderExFooter(ex, canCheck)}
+          </div>
+        `;
+      },
+
+      renderExBody(ex) {
+        const st = this.exState;
+
+        if (ex.type === 'choice' || (ex.type === 'listen' && ex.mode !== 'blocks')) {
+          return `
+            <div class="space-y-2.5">
+              ${ex.options.map(opt => {
+                const isSel = st.selectedOption === opt.text;
+                let cls = 'btn-white';
+                if (st.answered) {
+                  if (opt.text === ex.answer) cls = 'bg-duo-greenLight border-2 border-duo-green border-b-4 text-duo-greenDark';
+                  else if (isSel && !st.isCorrect) cls = 'bg-duo-redLight border-2 border-duo-red border-b-4 text-duo-redDark';
+                } else if (isSel) cls = 'btn-selected';
+
+                return `
+                  <button ${st.answered ? 'disabled' : ''} onclick="app.selectOption('${opt.text.replace(/'/g, "\\'")}')"
+                    class="w-full p-3.5 rounded-2xl font-extrabold text-left flex items-center gap-3 btn-3d ${cls}">
+                    ${opt.icon ? `<span class="text-2xl">${opt.icon}</span>` : ''}
+                    <div class="flex-1">
+                      <div class="text-base">${opt.text}</div>
+                      ${st.answered && opt.sub ? `<div class="text-xs opacity-80">${opt.sub}</div>` : ''}
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+
+        if (ex.type === 'blocks' || (ex.type === 'listen' && ex.mode === 'blocks')) {
+          if (!st.shuffledBank) {
+            st.shuffledBank = ex.bank.map((w, i) => ({ id: i, word: w })).sort(() => Math.random() - 0.5);
+          }
+          return `
+            <div class="space-y-5">
+              <div class="min-h-[64px] p-2.5 rounded-2xl bg-gray-50 border-2 border-dashed border-gray-300 flex flex-wrap gap-2 items-center">
+                ${st.selectedBlocks.length === 0
+                  ? '<span class="text-xs font-bold text-gray-400 px-1">Touchez les mots ci-dessous...</span>'
+                  : st.selectedBlocks.map((b, idx) => `
+                      <button ${st.answered ? 'disabled' : ''} onclick="app.removeBlock(${idx})"
+                        class="px-3.5 py-2 rounded-xl font-extrabold text-sm btn-3d btn-white animate-pop">
+                        ${b.word}
+                      </button>
+                    `).join('')
+                }
+              </div>
+              <div class="flex flex-wrap justify-center gap-2">
+                ${st.shuffledBank.map(b => {
+                  const used = st.selectedBlocks.some(x => x.id === b.id);
+                  return `
+                    <button ${used || st.answered ? 'disabled' : ''} onclick="app.addBlock(${b.id})"
+                      class="px-3.5 py-2 rounded-xl font-extrabold text-sm ${used ? 'bg-gray-200 text-transparent border-2 border-gray-200' : 'btn-3d btn-white'}">
+                      ${b.word}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        if (ex.type === 'match') {
+          if (!st.shuffledLeft) {
+            st.shuffledLeft = [...ex.pairs].sort(() => Math.random() - 0.5);
+            st.shuffledRight = [...ex.pairs].sort(() => Math.random() - 0.5);
+          }
+          return `
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="space-y-2.5">
+                ${st.shuffledLeft.map(p => {
+                  const matched = st.matchedPairs.includes(p.nl);
+                  const sel = st.selectedMatchLeft === p.nl;
+                  let cls = 'btn-white';
+                  if (matched) cls = 'bg-duo-greenLight/50 border-2 border-duo-green/30 text-duo-green/40';
+                  else if (sel && st.wrongFlash) cls = 'bg-duo-redLight border-2 border-duo-red text-duo-red animate-shake';
+                  else if (sel) cls = 'btn-selected';
+                  return `<button ${matched ? 'disabled' : ''} onclick="app.clickMatch('left', '${p.nl.replace(/'/g, "\\'")}')" class="w-full py-3 px-2.5 rounded-2xl font-extrabold text-xs sm:text-sm btn-3d ${cls}">${p.nl}</button>`;
+                }).join('')}
+              </div>
+              <div class="space-y-2.5">
+                ${st.shuffledRight.map(p => {
+                  const matched = st.matchedPairs.includes(p.nl);
+                  const sel = st.selectedMatchRight === p.nl;
+                  let cls = 'btn-white';
+                  if (matched) cls = 'bg-duo-greenLight/50 border-2 border-duo-green/30 text-duo-green/40';
+                  else if (sel && st.wrongFlash) cls = 'bg-duo-redLight border-2 border-duo-red text-duo-red animate-shake';
+                  else if (sel) cls = 'btn-selected';
+                  return `<button ${matched ? 'disabled' : ''} onclick="app.clickMatch('right', '${p.nl.replace(/'/g, "\\'")}')" class="w-full py-3 px-2.5 rounded-2xl font-extrabold text-xs sm:text-sm btn-3d ${cls}">${p.fr}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        if (ex.type === 'type') {
+          return `
+            <div class="space-y-2.5">
+              <textarea id="type-input" rows="2" ${st.answered ? 'disabled' : ''}
+                oninput="app.onType(this.value)"
+                placeholder="Écrivez en néerlandais..."
+                class="w-full p-3.5 rounded-2xl border-2 ${
+                  st.answered ? (st.isCorrect ? 'border-duo-green bg-duo-greenLight/30' : 'border-duo-red bg-duo-redLight/30') : 'border-duo-grayBorder focus:border-duo-blue bg-gray-50'
+                } font-extrabold text-base outline-none resize-none">${st.typedText}</textarea>
+              ${!st.answered ? `
+                <div class="flex flex-wrap gap-1.5">
+                  ${['ij', 'oe', 'ui', 'ee', 'aa', 'oo', 'ë'].map(d => `
+                    <button type="button" onclick="app.insertChar('${d}')" class="px-2.5 py-1 rounded-lg bg-gray-100 border border-gray-300 text-xs font-black text-duo-grayText active:bg-gray-200">+${d}</button>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+        return '';
+      },
+
+      renderExFooter(ex, canCheck) {
+        const st = this.exState;
+        if (!st.answered) {
+          return `
+            <div class="border-t-2 border-duo-grayBorder p-4 bg-white pb-safe">
+              <button id="btn-check-answer" ${!canCheck ? 'disabled' : ''} onclick="app.checkAnswer()"
+                class="w-full py-3.5 rounded-2xl font-black text-sm uppercase tracking-wider btn-3d ${canCheck ? 'btn-green' : 'btn-disabled'}">
+                Vérifier
+              </button>
+            </div>
+          `;
+        }
+
+        const ok = st.isCorrect;
+        const ansStr = ex.displayAnswer || (Array.isArray(ex.answer) ? ex.answer.join(' ') : ex.answer);
+        return `
+          <div class="border-t-2 ${ok ? 'bg-duo-greenLight border-duo-green/30' : 'bg-duo-redLight border-duo-red/30'} p-4 pb-safe animate-pop">
+            <div class="mb-3">
+              <div class="font-black text-base ${ok ? 'text-duo-greenDark' : 'text-duo-redDark'}">
+                ${ok ? '🎉 Uitstekend ! (Excellent !)' : '💡 Bonne réponse :'}
+              </div>
+              ${!ok ? `<div class="font-black text-sm text-duo-redDark mt-0.5">${ansStr}</div>` : ''}
+              ${ex.tip ? `<div class="text-xs font-bold mt-1 ${ok ? 'text-duo-greenDark/85' : 'text-duo-redDark/90'}">🇳🇱 ${ex.tip}</div>` : ''}
+            </div>
+            <button onclick="app.nextExercise()" class="w-full py-3.5 rounded-2xl font-black text-sm uppercase tracking-wider btn-3d ${ok ? 'btn-green' : 'btn-red'}">
+              Continuer
+            </button>
+          </div>
+        `;
+      },
+
+      /* --- LOGIQUE D'INTERACTION --- */
+      selectOption(txt) {
+        if (this.exState.answered) return;
+        AudioEngine.playClick();
+        this.exState.selectedOption = txt;
+        const ex = this.activeLesson.exercises[this.exIdx];
+        if (ex.type === 'listen') AudioEngine.speakDutch(txt);
+        this.render();
+      },
+      addBlock(id) {
+        if (this.exState.answered) return;
+        const item = this.exState.shuffledBank.find(b => b.id === id);
+        if (!item) return;
+        AudioEngine.playClick();
+        AudioEngine.speakDutch(item.word);
+        this.exState.selectedBlocks.push(item);
+        this.render();
+      },
+      removeBlock(idx) {
+        if (this.exState.answered) return;
+        AudioEngine.playClick();
+        this.exState.selectedBlocks.splice(idx, 1);
+        this.render();
+      },
+      clickMatch(side, nlKey) {
+        const st = this.exState;
+        if (st.answered || st.matchedPairs.includes(nlKey)) return;
+        AudioEngine.playClick();
+        if (side === 'left') {
+          st.selectedMatchLeft = nlKey;
+          AudioEngine.speakDutch(nlKey);
+        } else {
+          st.selectedMatchRight = nlKey;
+        }
+        if (st.selectedMatchLeft && st.selectedMatchRight) {
+          if (st.selectedMatchLeft === st.selectedMatchRight) {
+            AudioEngine.playSuccess();
+            st.matchedPairs.push(nlKey);
+            st.selectedMatchLeft = null;
+            st.selectedMatchRight = null;
+            const ex = this.activeLesson.exercises[this.exIdx];
+            if (st.matchedPairs.length === ex.pairs.length) {
+              st.answered = true;
+              st.isCorrect = true;
+              this.correctCount++;
+              this.totalAnswered++;
+            }
+          } else {
+            AudioEngine.playError();
+            st.wrongFlash = true;
+            this.render();
+            setTimeout(() => {
+              st.wrongFlash = false;
+              st.selectedMatchLeft = null;
+              st.selectedMatchRight = null;
+              this.render();
+            }, 400);
+            return;
+          }
+        }
+        this.render();
+      },
+      onType(val) {
+        this.exState.typedText = val;
+        const ex = this.activeLesson.exercises[this.exIdx];
+        const ok = this.canSubmit(ex);
+        const btn = document.getElementById('btn-check-answer');
+        if (btn) {
+          btn.disabled = !ok;
+          btn.className = `w-full py-3.5 rounded-2xl font-black text-sm uppercase tracking-wider btn-3d ${ok ? 'btn-green' : 'btn-disabled'}`;
+        }
+      },
+      insertChar(ch) {
+        const inp = document.getElementById('type-input');
+        if (!inp) return;
+        this.exState.typedText += ch;
+        inp.value = this.exState.typedText;
+        inp.focus();
+        this.onType(inp.value);
+      },
+      canSubmit(ex) {
+        const st = this.exState;
+        if (ex.type === 'choice' || (ex.type === 'listen' && ex.mode !== 'blocks')) return !!st.selectedOption;
+        if (ex.type === 'blocks' || (ex.type === 'listen' && ex.mode === 'blocks')) return st.selectedBlocks.length > 0;
+        if (ex.type === 'type') return st.typedText.trim().length > 0;
+        if (ex.type === 'match') return st.matchedPairs.length === ex.pairs.length;
+        return false;
+      },
+      norm(s) {
+        return s.toLowerCase().trim().replace(/[.,!?;:'"«»\-]/g, '').replace(/\s+/g, ' ');
+      },
+      checkAnswer() {
+        const ex = this.activeLesson.exercises[this.exIdx];
+        const st = this.exState;
+        if (st.answered) return;
+
+        let ok = false;
+        if (ex.type === 'choice' || (ex.type === 'listen' && ex.mode !== 'blocks')) {
+          ok = st.selectedOption === ex.answer;
+        } else if (ex.type === 'blocks' || (ex.type === 'listen' && ex.mode === 'blocks')) {
+          ok = this.norm(st.selectedBlocks.map(b => b.word).join(' ')) === this.norm(ex.answer.join(' '));
+        } else if (ex.type === 'type') {
+          ok = ex.accepted.some(a => this.norm(a) === this.norm(st.typedText));
+        }
+
+        st.answered = true;
+        st.isCorrect = ok;
+        this.totalAnswered++;
+
+        if (ok) {
+          this.correctCount++;
+          AudioEngine.playSuccess();
+          if (ex.audio) AudioEngine.speakDutch(ex.audio);
+          // Retirer de la file d'erreurs si c'était une révision
+          if (this.mode === 'mistakes') {
+            this.state.mistakesQueue = this.state.mistakesQueue.filter(m => m.prompt !== ex.prompt);
+          }
+        } else {
+          AudioEngine.playError();
+          if (this.mode === 'normal') {
+            this.state.hearts = Math.max(0, this.state.hearts - 1);
+          }
+          // Ajouter aux erreurs à réviser plus tard
+          if (!this.state.mistakesQueue.some(m => m.prompt === ex.prompt)) {
+            this.state.mistakesQueue.push(ex);
+          }
+        }
+        this.save();
+        this.updateUI();
+        this.render();
+      },
+      nextExercise() {
+        if (this.state.hearts <= 0 && this.mode === 'normal') {
+          this.openHeartsModal();
+          this.navigate('learn');
+          return;
+        }
+        if (this.exIdx + 1 < this.activeLesson.exercises.length) {
+          this.exIdx++;
+          this.resetExState();
+          this.render();
+          const next = this.activeLesson.exercises[this.exIdx];
+          if (next && next.audio && next.type === 'listen') {
+            setTimeout(() => AudioEngine.speakDutch(next.audio), 300);
+          }
+        } else {
+          this.finishSession();
+        }
+      },
+      finishSession() {
+        AudioEngine.playFanfare();
+        this.spawnConfetti();
+
+        let earnedXp = 15;
+        let earnedGems = 5;
+
+        if (this.mode === 'recovery') {
+          this.state.hearts = Math.min(5, this.state.hearts + 2);
+          earnedXp = 10;
+        } else if (this.mode === 'normal') {
+          const first = !this.state.completedLessons.includes(this.activeLesson.id);
+          earnedXp = first ? 20 : 10;
+          earnedGems = first ? 10 : 3;
+          if (first) this.state.completedLessons.push(this.activeLesson.id);
+        }
+
+        this.state.xp += earnedXp;
+        this.state.gems += earnedGems;
+        this._lastReward = { xp: earnedXp, gems: earnedGems };
+
+        this.save();
+        this.tab = 'victory';
+        this.updateUI();
+        this.render();
+      },
+
+      renderVictoryScreen() {
+        const acc = this.totalAnswered > 0 ? Math.round((this.correctCount / this.totalAnswered) * 100) : 100;
+        const rew = this._lastReward || { xp: 20, gems: 10 };
+        return `
+          <div class="flex-1 flex items-center justify-center p-5 min-h-[calc(100dvh-64px)]">
+            <div class="w-full text-center space-y-5 animate-pop">
+              <div class="text-7xl animate-float">🏆</div>
+              <div>
+                <h1 class="text-2xl font-black text-duo-orange">
+                  ${this.mode === 'recovery' ? 'Cœurs récupérés !' : 'Leçon terminée !'}
+                </h1>
+                <p class="text-sm font-bold text-duo-grayText mt-1">
+                  ${this.activeLesson.title} • Niveau maîtrisé
+                </p>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5">
+                <div class="bg-duo-yellowLight border-2 border-duo-yellow rounded-2xl p-3">
+                  <div class="text-[10px] font-black text-duo-yellowDark uppercase">XP</div>
+                  <div class="text-lg font-black text-duo-yellowDark">⚡ +${rew.xp}</div>
+                </div>
+                <div class="bg-duo-blueLight border-2 border-duo-blue rounded-2xl p-3">
+                  <div class="text-[10px] font-black text-duo-blueDark uppercase">GEMMES</div>
+                  <div class="text-lg font-black text-duo-blueDark">💎 +${rew.gems}</div>
+                </div>
+                <div class="bg-duo-greenLight border-2 border-duo-green rounded-2xl p-3">
+                  <div class="text-[10px] font-black text-duo-greenDark uppercase">PRÉCISION</div>
+                  <div class="text-lg font-black text-duo-greenDark">🎯 ${acc}%</div>
+                </div>
+              </div>
+
+              <button onclick="app.navigate('learn')" class="w-full py-4 rounded-2xl font-black text-base uppercase tracking-wider btn-3d btn-green">
+                Continuer
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    window.onload = () => app.init();
+  </script>
+
+</body></html>

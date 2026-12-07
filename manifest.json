@@ -1,0 +1,12 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "SuperLingo",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "SLingo",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "description": "Application pour apprendre le néerlandais"
+}
